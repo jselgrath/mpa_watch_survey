@@ -16,14 +16,27 @@ options(tigris_use_cache = TRUE)
 remove(list=ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
-d1 <- read_csv("./results/mwis_p2_clean4_maindata_responses.csv") %>%
-  mutate(
-    m3_program = recode(
+county_order <- c("Del Norte", "Marin", "Santa Barbara", "Los Angeles", "Orange", "San Diego")
+
+d1 <- read_csv("./results/mwis_p2_clean_final.csv") %>%
+  dplyr::mutate(
+    m3_program = dplyr::recode(
       m3_program,
-      "Orange County Coastkeeper"   = "OC Coastkeeper",
+      "Orange County Coastkeeper"    = "OC Coastkeeper",
       "Santa Barbara Channelkeepers" = "SB Channelkeeper",
-      "TDN"                         = "Tolowa Dee-ni"
+      "TDN"                          = "Tolowa Dee-ni"
     ),
+    survey_county = dplyr::recode_values(
+      m3_program,
+      "WILDCOAST"        ~ "San Diego",
+      "OC Coastkeeper"   ~ "Orange",
+      "Heal the Bay"     ~ "Los Angeles",
+      "SB Channelkeeper" ~ "Santa Barbara",
+      "EAC Marin"        ~ "Marin",
+      "Tolowa Dee-ni"    ~ "Del Norte",
+      default            = NA_character_
+    ),
+    survey_county = factor(survey_county, levels = county_order),
     state_clean = str_trim(state_resolved)
   )
 
@@ -48,7 +61,7 @@ join_state_data <- function(spatial_df, data_df) {
 state_overlap_summary <- d1 %>%
   filter(!is.na(state_clean)) %>%
   group_by(state_clean) %>%
-  summarize(
+  dplyr::summarize(
     total_responses = n(),
     num_programs = n_distinct(m3_program),
     program_list = paste(sort(unique(m3_program)), collapse = ", "),
@@ -57,7 +70,7 @@ state_overlap_summary <- d1 %>%
 
 cat("\n=== STATE OVERLAP SUMMARY ===\n")
 state_overlap_summary %>%
-  summarize(
+  dplyr::summarize(
     total_states = n(),
     single_program_states = sum(num_programs == 1),
     multi_program_states = sum(num_programs > 1),
@@ -71,7 +84,7 @@ pairwise_state_matrix <- d1 %>%
   filter(!is.na(state_clean), !is.na(m3_program)) %>%
   distinct(state_clean, m3_program) %>%
   inner_join(., ., by = "state_clean", suffix = c("_A", "_B")) %>%
-  count(m3_program_A, m3_program_B, name = "shared_states") %>%
+  dplyr::count(m3_program_A, m3_program_B, name = "shared_states") %>%
   pivot_wider(names_from = m3_program_B, values_from = shared_states, values_fill = 0)
 
 print(pairwise_state_matrix)
@@ -84,7 +97,7 @@ print(pairwise_state_matrix)
 state_program_cat2 <- d1 %>%
   filter(!is.na(state_clean), !is.na(m3_program)) %>%
   group_by(state_clean) %>%
-  summarize(
+  dplyr::summarize(
     total_responses = n(),
     num_programs = n_distinct(m3_program),
     program_category = if_else(num_programs > 1, "Multiple Programs", first(m3_program)),
@@ -147,7 +160,7 @@ ggsave("./doc/mwis_map_us_program2.png", p_map2, width = 11, height = 7, dpi = 3
 
 state_by_prog_counts <- d1 %>%
   filter(!is.na(state_clean), !is.na(m3_program)) %>%
-  count(state_clean, m3_program, name = "count")
+  dplyr::count(state_clean, m3_program, name = "count")
 
 # Create a complete grid so every program gets all 50 states
 program_names <- unique(state_by_prog_counts$m3_program)
@@ -198,3 +211,64 @@ p_map3 <- ggplot(map_data_faceted) +
   )
 p_map3
 ggsave("./doc/mwis_map_us_program_faceted.png", p_map3, width = 12, height = 8, dpi = 300)
+
+# =========================================================================
+# MAP 3: FACETED SMALL MULTIPLES BY SURVEY COUNTY (NO OVERLAP CONFLICT)
+# =========================================================================
+
+state_by_county_counts <- d1 %>%
+  dplyr::filter(!is.na(state_clean), !is.na(survey_county)) %>%
+  dplyr::count(state_clean, survey_county, name = "count")
+
+# Create a complete grid so every survey county gets all 50 states
+grid_base_county <- expand_grid(
+  STUSPS = us_states$STUSPS,
+  survey_county = factor(county_order, levels = county_order)
+)
+
+map_data_faceted_county <- us_states %>%
+  dplyr::left_join(grid_base_county, by = "STUSPS") %>%
+  dplyr::left_join(
+    state_by_county_counts,
+    by = c("STUSPS" = "state_clean", "survey_county" = "survey_county")
+  ) %>%
+  dplyr::mutate(
+    count_cat = dplyr::case_when(
+      is.na(count) | count == 0 ~ "0",
+      count == 1                ~ "1",
+      count >= 2 & count <= 5   ~ "2–5",
+      count >= 6 & count <= 20  ~ "6–20",
+      count > 20                ~ ">20"
+    ),
+    count_cat = factor(count_cat, levels = c("0", "1", "2–5", "6–20", ">20"))
+  )
+
+sunset_colors_facet <- sequential_hcl(4, "SunsetDark", rev = TRUE)
+
+p_map3_county <- ggplot(map_data_faceted_county) +
+  geom_sf(aes(fill = count_cat), color = "white", linewidth = 0.15) +
+  scale_fill_manual(
+    values = c(
+      ">20"  = sunset_colors_facet[4],
+      "6–20" = sunset_colors_facet[3],
+      "2–5"  = sunset_colors_facet[2],
+      "1"    = sunset_colors_facet[1],
+      "0"    = "grey92"
+    ),
+    name = "No. Responses",
+    breaks = c(">20", "6–20", "2–5", "1", "0")
+  ) +
+  facet_wrap(~survey_county, ncol = 3) +
+  theme_void() +
+  theme(
+    strip.text = element_text(size = 11, face = "bold", margin = margin(b = 6)),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    legend.position = "bottom",
+    legend.title = element_text(size = 9, face = "bold"),
+    legend.text = element_text(size = 8),
+    plot.margin = margin(12, 12, 12, 12)
+  )
+
+p_map3_county
+ggsave("./doc/mwis_map_us_county_faceted.png", p_map3_county, width = 12, height = 7, dpi = 300)

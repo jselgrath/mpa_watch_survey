@@ -15,7 +15,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean5.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
   glimpse()
 
 # shorter categories & relevel factor
@@ -58,7 +58,7 @@ d1 %>%
     panel.grid.major.x = element_blank()
   )
 
-ggsave("./doc/frequency_count_all_q5.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_frequency_count_all_q5.png",  width = 11,  height = 5.5,  dpi = 300)
 
 
 
@@ -66,7 +66,7 @@ ggsave("./doc/frequency_count_all_q5.png",  width = 11,  height = 5.5,  dpi = 30
 
 d1 %>%
   filter(!is.na(q5_frequency)) %>%
-  count(q5_frequency) %>%
+  dplyr::count(q5_frequency) %>%
   mutate(pct = n / sum(n)) %>%
   ggplot(aes(x = q5_frequency, y = pct)) +
   geom_col(fill=viridis(3,option="mako")[2], width = 0.6) +
@@ -93,4 +93,4 @@ d1 %>%
     panel.grid.major.x = element_blank()
   )
 
-ggsave("./doc/frequency_pct_all_q5.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_frequency_pct_all_q5.png",  width = 11,  height = 5.5,  dpi = 300)

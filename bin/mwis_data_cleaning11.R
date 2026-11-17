@@ -17,7 +17,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean5.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean10.csv")%>%
    glimpse()
 
 # check out difficulties
@@ -184,4 +184,4 @@ d4 %>%
   print(n = 150)
 
 # save -------------------
-write_csv(d4,"./results/mwis_p2_clean6.csv")
+write_csv(d4,"./results/mwis_p2_clean11.csv")

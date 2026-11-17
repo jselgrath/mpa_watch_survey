@@ -16,7 +16,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean4_maindata_responses.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
   glimpse()
 
 
@@ -57,7 +57,7 @@ plot_all_languages <- function(d, subset.name = "all_data") {
   
   # 3. Count and order: Count (ascending), ties sorted A->Z (descending for coord_flip)
   langs_all <- d_langs %>%
-    count(Language, name = "Count") %>%
+     dplyr::count(Language, name = "Count") %>%
     arrange(Count, desc(Language)) %>%
     mutate(Language = fct_inorder(Language))
   
@@ -154,7 +154,7 @@ plot_non_english_languages <- function(d, subset.name = "all_data") {
   
   # 3. Count and order: Count (ascending), ties sorted A->Z (descending for coord_flip)
   langs_non_eng <- d_langs %>%
-    count(Language, name = "Count") %>%
+    dplyr::count(Language, name = "Count") %>%
     arrange(Count, desc(Language)) %>%
     mutate(Language = fct_inorder(Language))
   
@@ -248,7 +248,7 @@ plot_non_english_only_languages <- function(d, subset.name = "all_data") {
   
   # 3. Count and order: Count (ascending), ties sorted A->Z (descending for coord_flip)
   langs_summary <- d_langs %>%
-    count(Language, name = "Count") %>%
+    dplyr::count(Language, name = "Count") %>%
     arrange(Count, desc(Language)) %>%
     mutate(Language = fct_inorder(Language))
   

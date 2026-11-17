@@ -18,7 +18,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean6.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean11.csv")%>%
 mutate(
     q9_information_source = q9_information_source %>%
       str_replace_all("\\s*,\\s*", ",") %>%
@@ -161,4 +161,4 @@ d4 %>%
   print(n = 100)
 
 
-write_csv(d4,"./results/mwis_p2_clean7.csv")
+write_csv(d4,"./results/mwis_p2_clean12.csv")

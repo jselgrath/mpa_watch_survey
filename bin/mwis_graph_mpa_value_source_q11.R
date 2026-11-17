@@ -16,30 +16,30 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean8.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
    glimpse()
 
-unique(d1$q11_mpa_value_source3)
-unique(d1$q11_mpa_value_source)
+unique(d1$q11_mpa_value3)
+unique(d1$q11_mpa_value2)
 d1$q11_mpa_value_source[1001:1367]
 
 # Total number of respondents with valid values (excluding NA and Unsure/Non-response)
 total_respondents <- d1 %>%
-  filter(!is.na(q11_mpa_value_source3), 
-         q11_mpa_value_source3 != "Unsure/Non-response") %>%
+  filter(!is.na(q11_mpa_value3), 
+         q11_mpa_value3 != "Unsure/Non-response") %>%
   nrow()
 
 # 1. Unnest multi-select items, trim, and calculate frequencies
 mpa_values_summary <- d1 %>%
   # Filter out missing and non-responses
-  filter(!is.na(q11_mpa_value_source3), 
-         q11_mpa_value_source3 != "Unsure/Non-response") %>%
+  filter(!is.na(q11_mpa_value3), 
+         q11_mpa_value3 != "Unsure/Non-response") %>%
   # Separate multi-theme strings by semicolon
-  separate_longer_delim(q11_mpa_value_source3, delim = regex(";\\s*")) %>%
-  mutate(q11_mpa_value_source3 = str_trim(q11_mpa_value_source3)) %>%
-  filter(q11_mpa_value_source3 != "") %>%
+  separate_longer_delim(q11_mpa_value3, delim = regex(";\\s*")) %>%
+  mutate(q11_mpa_value3 = str_trim(q11_mpa_value3)) %>%
+  filter(q11_mpa_value3 != "") %>%
   # Tally mentions
-  dplyr::count(q11_mpa_value_source3, name = "count", sort = TRUE) %>%
+  dplyr::count(q11_mpa_value3, name = "count", sort = TRUE) %>%
   mutate(
     pct = count / total_respondents,
     label = paste0(count, " (", percent(pct, accuracy = 0.1), ")")
@@ -49,7 +49,7 @@ mpa_values_summary <- d1 %>%
 print(mpa_values_summary)
 
 # 2. Horizontal Bar Plot
-ggplot(mpa_values_summary, aes(x = count, y = fct_reorder(q11_mpa_value_source3, count), fill = count)) +
+ggplot(mpa_values_summary, aes(x = count, y = fct_reorder(q11_mpa_value3, count), fill = count)) +
   geom_col(width = 0.7, show.legend = FALSE) +
   geom_text(
     aes(label = label),
@@ -83,4 +83,4 @@ ggplot(mpa_values_summary, aes(x = count, y = fct_reorder(q11_mpa_value_source3,
     panel.grid.major.y = element_blank()
   )
 
-ggsave("./doc/mwis_value_source_not_final.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_value_source_not_final.png",  width = 11,  height = 5.5,  dpi = 300)

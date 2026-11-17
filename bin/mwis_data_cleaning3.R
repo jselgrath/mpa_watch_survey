@@ -21,9 +21,9 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 data("zip_code_db")
 
 po_zip_lookup <- zip_code_db %>%
-  select(zipcode, state) %>%
+  dplyr::select(zipcode, state) %>%
   distinct() %>%
-  rename(zip_clean = zipcode, db_state = state)
+  dplyr::rename(zip_clean = zipcode, db_state = state)
 
 # Full state name to 2-letter abbreviation
 state_name_map <- setNames(state.abb, tolower(state.name))
@@ -197,16 +197,41 @@ d2<-d1%>%
 # 4. Verification Check
 # ---------------------------------------------------------
 d2 %>%
-  select(q1_origin, q1_2_origin_text, q2_zip_code, international, state_resolved, residence, residence_detail) %>%
+  dplyr::select(q1_origin, q1_2_origin_text, q2_zip_code, international, state_resolved, residence, residence_detail) %>%
   arrange(residence_detail) %>%
   print(n = 20)
 
 d2%>%
-  select(q1_origin:q2_other_country,q2_home_other:residence_detail)%>%
+  dplyr::select(q1_origin:q2_other_country,q2_home_other:residence_detail)%>%
   arrange(residence_detail)%>%
   filter(is.na(residence_detail) & !is.na(q2_home_other))%>%
   print(n = 50)
 
 
-write_csv(d2,"./results/mwis_p2_clean3.csv")
+# county of survey --------------------------------
+
+# North-to-South coastal order
+county_order <- c("Del Norte", "Marin", "Santa Barbara", "Los Angeles", "Orange", "San Diego")
+
+d3 <- d2 %>%
+  dplyr::mutate(
+    survey_county = dplyr::recode_values(
+      m3_program,
+      "WILDCOAST"                    ~ "San Diego",
+      "Orange County Coastkeeper"    ~ "Orange",
+      "Heal the Bay"                 ~ "Los Angeles",
+      "Santa Barbara Channelkeepers" ~ "Santa Barbara",
+      "EAC Marin"                    ~ "Marin",
+      "TDN"                          ~ "Del Norte",
+      default = NA_character_),
+    survey_county = factor(survey_county, levels = county_order))%>%
+  glimpse()
+
+
+
+# Verify mapping
+table(d3$m3_program, d3$survey_county, useNA = "ifany")
+
+# save ----
+write_csv(d3,"./results/mwis_p2_clean3.csv")
 

@@ -17,7 +17,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean6.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
    glimpse()
 
 unique(d1$q8_mpa_location)
@@ -42,7 +42,7 @@ total_valid <- d2 %>%
 # Summarize and generate bar plot
 d2 %>%
   filter(!is.na(q8_mpa_location2)) %>%
-  count(q8_mpa_location2, name = "count") %>%
+  dplyr::count(q8_mpa_location2, name = "count") %>%
   mutate(
     pct = count / total_valid,
     label = paste0(count, "\n(", percent(pct, accuracy = 0.1), ")")
@@ -79,4 +79,4 @@ scale_fill_viridis_d(
     panel.grid.major.x = element_blank()
   )
 
-ggsave("./doc/mpa_location_q8.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_mpa_location_q8.png",  width = 11,  height = 5.5,  dpi = 300)

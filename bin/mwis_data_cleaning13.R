@@ -17,13 +17,13 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean7.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean12.csv")%>%
    glimpse()
 
 unique(d1$q11_mpa_value_source)
 d1$q11_mpa_value_source[1001:1367]
 
-#Gemini: next question is for the variable q11_mpa_value_source. its a write in so I need to think about how to classify responses. what do you suggest? here are responses. I also want to clean formatting errors.
+#Gemini: next question is for the variable q11_mpa_value_source. how do you suggest classifying responses? here are responses. I also want to clean formatting errors.
 
 # need to work with these classifications!
 
@@ -138,14 +138,14 @@ d2 <- d1 %>%
 d2 %>%
   select(q11_mpa_value2, q11_mpa_value3) %>%
   filter(!is.na(q11_mpa_value3)) %>%
-  # head(25)
-  view()
+  head(25)
+  # view()
 
 # check unclassified comments
 # Filter for unclassified / fallback comments
-unclassified_comments <- d3 %>%
-  filter(q11_mpa_value_source3 == "General Conservation") %>%
-  select(q11_mpa_value_source2) %>%
+unclassified_comments <- d2 %>%
+  filter(q11_mpa_value3 == "General Conservation") %>%
+  select(q11_mpa_value2) %>%
   distinct()
 
 # View total count and top examples
@@ -157,12 +157,12 @@ head(unclassified_comments, 30)
 # checking ------------
 # Find top frequent words in the General Conservation category
 unclassified_comments %>%
-  unnest_tokens(word, q11_mpa_value_source2) %>%
+  unnest_tokens(word, q11_mpa_value2) %>%
   anti_join(stop_words, by = "word") %>%
-  count(word, sort = TRUE) %>%
+  dplyr::count(word, sort = TRUE) %>%
   head(20)
 
 
 
 # save-------------
-# write_csv(d3,"./results/mwis_p2_clean8.csv")
+write_csv(d2,"./results/mwis_p2_clean13.csv")

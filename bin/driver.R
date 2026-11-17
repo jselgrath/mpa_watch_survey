@@ -36,19 +36,79 @@ source("./bin/mwis_data_cleaning4.R")
 #         ./results/mwis_p2_clean4_maindata_responses.csv
 #         ./results/mwis_p2_clean4_maindata_non_responses.csv
 
-# -------------------
+# clean demographics ------
 
+# clean age datadata
+source("./bin/mwis_data_cleaning5.R")
+# input:    ./results/mwis_p2_clean4_maindata_responses.csv
+# output:   ./results/mwis_p2_clean5.csv
+
+# clean gender data
+source("./bin/mwis_data_cleaning6.R")
+# input:    ./results/mwis_p2_clean5.csv
+# output:   ./results/mwis_p2_clean6.csv
+
+# clean race data
+source("./bin/mwis_data_cleaning7.R")
+# input:    ./results/mwis_p2_clean6.csv
+# output:   ./results/mwis_p2_clean7.csv
+
+# cleaned survey time and date info > seasons
+source("./bin/mwis_data_cleaning8.R")
+# input:    ./results/mwis_p2_clean7.csv
+# output:   ./results/mwis_p2_clean8.csv
+
+# make location variable 
+source("./bin/mwis_data_cleaning9.R")
+# input:    ./results/mwis_p2_clean8.csv
+# output:   ./results/mwis_p2_clean9.csv
+
+# clean activities (q3/q4 - clean write ins and create combined categories)
+source("./bin/mwis_data_cleaning10.R")
+# input:    ./results/mwis_p2_clean9.csv
+# output:  ./results/mwis_p2_clean10.csv
+
+# clean challenges/barriers (q6) - simplify category names and clean write in categories
+source("./bin/mwis_data_cleaning11.R")
+# input:    ./results/mwis_p2_clean10.csv
+# output:  ./results/mwis_p2_clean11.csv
+
+# cleaning MPA information sources (q9)
+source("./bin/mwis_data_cleaning12.R")
+# input:    ./results/mwis_p2_clean11.csv
+# output:  ./results/mwis_p2_clean12.csv
+
+# management priority - long form (may skip this till later) (q11) - clean and categorize
+# also creates word list but not saved yet
+source("./bin/mwis_data_cleaning13.R")
+# input:    ./results/mwis_p2_clean12.csv
+# output:  ./results/mwis_p2_clean13.csv
+
+# ------------------- 
+# cleaning > analysis
+source("./bin/mwis_data_for_analysis.R")
+# input:    ./results/mwis_p2_clean13.csv
+# output:   ./results/mwis_p2_clean_final.csv
+
+
+
+
+
+# -------------------
 # summarize no-responses
-source("./bin/mwis_non-responses.R")
-# input: ./results/mwis_p2_clean3_maindata_non_responses.csv
+source("./bin/mwis_graph_non-responses.R")
+# input: ./results/mwis_p2_clean4_maindata_non_responses.csv
 # output:  ./doc/survey_non_response.png
 #         ./results/mwis_p2_clean3_maindata_non_responses2.csv # includes categories
 
+# --------------------
+# maps ----
+# --------------------
 
 # map of responses by zip (california)
 source("./bin/mwis_map_zip.R")
 # input: ./gis_data/zip_codes_ca/california_zip_codes4.shp
-#         ./results/mwis_p2_clean3_maindata_responses.csv
+#         ./results/mwis_p2_clean_final.csv
 #         ./gis_data/mpa_ca_state_124/ca_state_mpas_124.shp
 # output:  ./doc/mwis_map_zip_codes.png
 
@@ -56,126 +116,127 @@ source("./bin/mwis_map_zip.R")
 # map of respondents zip by program (california)
 source("./bin/mwis_map_program.R")
 # input:    ./gis_data/zip_codes_ca/california_zip_codes4.shp
-#           ./results/mwis_p2_clean3_maindata_responses.csv
+#           ./results/mwis_p2_clean_final.csv
 #           ./gis_data/mpa_ca_state_124/ca_state_mpas_124.shp
 # output:   ./doc/mwis_map_program2.png
 
 # map of respondents zip by state 
 source("./bin/mwis_map_national.R")
-# input:    ./results/mwis_p2_clean4_maindata_responses.csv
+# input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_map_us_states.png
 
 # map of respondents' states by program (national) (q2)
 source("./bin/mwis_map_national2.R")
-# input:    ./results/mwis_p2_clean4_maindata_responses.csv
+# input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_map_us_program_faceted.png    # better output
 #           ./doc/mwis_map_us_program2.png          # simpler output
+#           ./doc/mwis_map_us_county_faceted.png
 
 # map of respondents zip by country - no US 
 source("./bin/mwis_map_international.R")
-# input:    ./results/mwis_p2_clean4_maindata_responses.csv
+# input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_map_international.png
 
 # map of respondents zip by country - with US
 # update US N to match manually
 source("./bin/mwis_map_international2.R")
-# input:    ./results/mwis_p2_clean4_maindata_responses.csv
+# input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_map_international2.png
 
+
+
 # ---------------------------
+# univariate graphs -------
+# --------------------------
 # where started day (q1) 
 # origin - percent CA, US, International (bar graph)
-source("./bin/mwis_origin_home.R")
-# input:    ./results/mwis_p2_clean4_maindata_responses.csv
-# output:   ./doc/home_location_DETAIL.png
-#           ./doc/origin_DETAIL.png
+source("./bin/mwis_graph_origin_home.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_home_location_DETAIL.png
+#           ./doc/mwis_graph_origin_DETAIL.png
 
-# activities (q3/q4 - clean write ins and create combined categories)
-source("./bin/mwis_purpose_activities1.R")
-# input:    ./results/mwis_p2_clean4_maindata_responses.csv
-# output:  ./results/mwis_p2_clean5.csv
 
 # activities (q3/q4 - graph)
-source("./bin/mwis_purpose_activities2.R")
-# input:    ./results/mwis_p2_clean5.csv
-# output:   ./doc/activities_all_q3.png
-#           ./doc/activities_most_important_q4.png
+source("./bin/mwis_graph_purpose_activities.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_activities_all_q3.png
+#           ./doc/mwis_graph_activities_most_important_q4.png
 
 # frequency of visit CA beaches (q5)
-source("./bin/mwis_frequency.R")
-# input:    ./results/mwis_p2_clean5.csv
-# output:  ./doc/frequency_count_all_q5.png
-#         ./doc/frequency_pct_all_q5.png  
-
-# challenges/barriers (q6) - simplify cagetogy names and clean write in categories
-source("./bin/mwis_barriers.R")
-# input:    ./results/mwis_p2_clean5.csv
-# output:  ./results/mwis_p2_clean6.csv
+source("./bin/mwis_graph_frequency.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:  ./doc/mwis_graph_frequency_count_all_q5.png
+#         ./doc/mwis_graph_frequency_pct_all_q5.png  
 
 # challenges/barriers (q6) - graph updated categories
-source("./bin/mwis_barriers2.R")
-# input:    ./results/mwis_p2_clean6.csv
-# output:   ./doc/barriers_all_q6.png
+source("./bin/mwis_graph_barriers1.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_barriers_all_q6.png
 #           ./doc/barrier_summary.csv
 
 # challenges/barriers (q6) - graph original categories
-source("./bin/mwis_barriers3.R")
-# input:    ./results/mwis_p2_clean6.csv
-# output:   ./doc/barriers_all_q6_original_categories.png
+source("./bin/mwis_graph_barriers2.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_barriers_all_q6_original_categories.png
 
 # MPA awareness (q7)
-source("./bin/mwis_mpa_awareness.R")
-# input:    ./results/mwis_p2_clean6.csv
-# output:   ./doc/mpa_awareness_all_q7.png
+source("./bin/mwis_graph_mpa_awareness.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_mpa_awareness_all_q7.png
 
 # MPA location (q8)
-source("./bin/mwis_mpa_location.R")
-# input:    ./results/mwis_p2_clean6.csv
-# output:   ./doc/mpa_location_q8.png
+source("./bin/mwis_graph_mpa_location.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_mpa_location_q8.png
+
 
 # MPA info sources (q9)
-source("./bin/mwis_mpa_information_source.R")
-# input:    ./results/mwis_p2_clean6.csv
-# output:  ./results/mwis_p2_clean7.csv
-
-# MPA info sources (q9)
-source("./bin/mwis_mpa_information_source.R")
-# input:    ./results/mwis_p2_clean7.csv
-# output:   ./doc/mwis_mpa_information_source2.png
+source("./bin/mwis_graph_mpa_information_source.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_mpa_information_source2.png
 
 # management priority (q10)
-source("./bin/mwis_ocean_management.R")
-# input:    ./results/mwis_p2_clean7.csv
-# output:   ./doc/ocean_management_q10.png
+source("./bin/mwis_graph_ocean_management.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_ocean_management_q10.png
 
-# management priority - long form (may skip this till later) (q11) - clean and categorize
-source("./bin/mwis_q11_mpa_value_source.R")
-# input:    ./results/mwis_p2_clean7.csv
-# output:   ./results/mwis_p2_clean8.csv
 
 # management priority - long form (may skip this till later) (q11) - graph
-source("./bin/mwis_q11_mpa_value_source2.R")
-# input:    ./results/mwis_p2_clean8.csv
-# output:   
+source("./bin/mwis_graph_mpa_value_source_q11.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_value_source_not_final.png
 
 
 # languages
-source("./bin/languages.R")
-# input:    ./results/mwis_p2_clean4_maindata_responses.csv
-# update to mwis_p2_clean6.csv
+source("./bin/mwis_graph_languages.R")
+# input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/languages_DETAIL.png  # detail = all, program, etc
 #           ./doc/language_non_english_DETAIL.png
 #           ./doc/language_no_english_at_home_DETAIL.png
 
-# time of day, weekday vs weekend
-# formatting of date in gemini
-source("./bin/NAME.R")
-# input:    ./results/mwis_p2_clean6.csv
-# output: 
+# season and time
+source("./bin/mwis_graph_season_time.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_survey_season.png
+#           ./doc/mwis_graph_survey_time.png
+#           ./doc/mwis_graph_survey_length.png
 
-# season
-source("./bin/NAME.R")
-# input:    ./results/mwis_p2_clean6.csv
-# output: 
+# race class options
+source("./bin/mwis_graph_race_options.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mpa_graph_race_comparison1.png
+#           ./doc/mpa_graph_race_comparison2.png
+#           ./doc/mwis_graph_race_indigenous_first.png    # IF classification only
 
+# graph age classes
+source("./bin/mwis_graph_age.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_age_decade.png
+#           ./doc/mwis_graph_age_group.png
 
+# graph gender
+source("./bin/mwis_graph_gender.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_gender.png
+
+# next - transect information and data -------

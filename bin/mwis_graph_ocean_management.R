@@ -18,7 +18,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean7.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
    mutate(q10_ocean_management=if_else(q10_ocean_management=="Very Important","Very important",q10_ocean_management))%>%
   filter(!is.na(q10_ocean_management)) %>%
    glimpse()
@@ -83,4 +83,4 @@ ggplot(d2, aes(y = opinion2, x = pct2, fill = value)) +
   )
 
 
-ggsave("./doc/ocean_management_q10.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_ocean_management_q10.png",  width = 11,  height = 5.5,  dpi = 300)

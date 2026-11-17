@@ -14,7 +14,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean4_maindata_responses.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean9.csv")%>%
   glimpse()
 
 # -------------------------------------------------------------------------
@@ -260,7 +260,7 @@ merge_purpose_categories <- function(raw_purpose, raw_text, lookup_map, labels_m
 # 5. Build Combined Columns & Clean Dataset
 # -------------------------------------------------------------------------
 d2 <- d1 %>%
-  mutate(
+  dplyr::mutate(
     # Clean write-in text classification columns
     q3_purpose_text_category = unname(text_to_category_multi[str_trim(q3_purpose_text)]),
     q4_purpose_most_important_text_category = if ("q4_purpose_most_important_text" %in% names(.)) {
@@ -296,11 +296,11 @@ d2 <- d1 %>%
 
 # Verify updated columns
 d2 %>%
-  select(q3_purpose, q3_purpose_text, q3_purpose2) %>%
+  dplyr::select(q3_purpose, q3_purpose_text, q3_purpose2) %>%
   filter(!is.na(q3_purpose_text)) %>%
   head(15)
 
 # -------------------------------------------------------------------------
-# 6. Save the Enriched Dataset
+# save ----
 # -------------------------------------------------------------------------
-write_csv(d2, "./results/mwis_p2_clean5.csv")
+write_csv(d2, "./results/mwis_p2_clean10.csv")

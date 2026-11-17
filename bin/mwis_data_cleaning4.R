@@ -27,7 +27,7 @@ d2<-d1%>%
 d3<-d1%>%
   select(response_id,m1_survey_date,
          q1_2_participation:q17_comment,
-         m2_1_1_start_hour,m2_3_1_start_ampm, m2_1_2_end_hour,m2_3_2_end_ampm,progress,m3_program,m4_site_transect,q2_home_other:residence_detail)%>%
+         m2_1_1_start_hour,m2_3_1_start_ampm, m2_1_2_end_hour,m2_3_2_end_ampm,progress,m3_program,m4_site_transect,q2_home_other:survey_county)%>%
   glimpse()
 
 

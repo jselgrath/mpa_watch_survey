@@ -120,7 +120,7 @@ d2d <- d2c %>%
   # select(-clean_input)
 
 ctry<-d2d %>% 
-  count(q2_other_country, name = "count")%>%
+  dplyr::count(q2_other_country, name = "count")%>%
   glimpse()
 
 countries<-d2d%>%
@@ -129,5 +129,8 @@ countries<-d2d%>%
   glimpse()
 unique(countries)
 
+
+
+# save
 write_csv(d2d,"./results/mwis_p2_clean2.csv")
 write_csv(ctry,"./doc/country_count.csv")

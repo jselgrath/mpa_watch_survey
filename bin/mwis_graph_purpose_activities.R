@@ -15,7 +15,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean5.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
   glimpse()
 
 unique(d1$q3_purpose2)
@@ -28,7 +28,7 @@ unique(d1$q4_purpose_most_important2)
 # 1. Reshape to long format: one row per respondent per activity
 activities_all_long <- d1 %>%
   filter(!is.na(q3_purpose2), q3_purpose2 != "") %>%
-  select(response_id, m3_program, q3_purpose2) %>%
+  dplyr::select(response_id, m3_program, q3_purpose2) %>%
   separate_rows(q3_purpose2, sep = ",") %>%
   mutate(activity = str_trim(q3_purpose2)) %>%
   filter(activity != "")
@@ -36,7 +36,7 @@ activities_all_long <- d1 %>%
 # Verification inspection
 cat("\n=== ALL ACTIVITIES BREAKDOWN ===\n")
 activities_all_long %>%
-  count(activity, sort = TRUE) %>%
+  dplyr::count(activity, sort = TRUE) %>%
   print(n = 25)
 
 # 2. Total unique respondents answering q3
@@ -47,7 +47,7 @@ n_q3_respondents <- d1 %>%
 
 # 3. Summarize counts and percentages
 q3_summary <- activities_all_long %>%
-  count(activity, name = "Count") %>%
+  dplyr::count(activity, name = "Count") %>%
   mutate(
     pct = Count / n_q3_respondents,
     label = paste0(comma(Count), "\n(", percent(pct, accuracy = 0.1), ")"),
@@ -97,7 +97,7 @@ plt_all_activities <- ggplot(q3_summary, aes(x = activity, y = Count, fill = Cou
 
 plt_all_activities
 
-ggsave(  filename = "./doc/activities_all_q3.png",  plot = plt_all_activities,  width = 11,  height = 5.5,  dpi = 300)
+ggsave(  filename = "./doc/mwis_graph_activities_all_q3.png",  plot = plt_all_activities,  width = 11,  height = 5.5,  dpi = 300)
 
 
 # =========================================================================
@@ -107,7 +107,7 @@ ggsave(  filename = "./doc/activities_all_q3.png",  plot = plt_all_activities,  
 # 1. Reshape to long format: handles cases where a write-in created dual categories
 activities_most_long <- d1 %>%
   filter(!is.na(q4_purpose_most_important2), q4_purpose_most_important2 != "") %>%
-  select(response_id, m3_program, q4_purpose_most_important2) %>%
+  dplyr::select(response_id, m3_program, q4_purpose_most_important2) %>%
   separate_rows(q4_purpose_most_important2, sep = ",") %>%
   mutate(activity = str_trim(q4_purpose_most_important2)) %>%
   filter(activity != "")
@@ -115,7 +115,7 @@ activities_most_long <- d1 %>%
 # Verification inspection
 cat("\n=== MOST IMPORTANT ACTIVITY BREAKDOWN ===\n")
 activities_most_long %>%
-  count(activity, sort = TRUE) %>%
+  dplyr::count(activity, sort = TRUE) %>%
   print(n = 25)
 
 # 2. Total unique respondents answering q4
@@ -126,7 +126,7 @@ n_q4_respondents <- d1 %>%
 
 # 3. Summarize counts and percentages
 q4_summary <- activities_most_long %>%
-  count(activity, name = "Count") %>%
+  dplyr::count(activity, name = "Count") %>%
   mutate(
     pct = Count / n_q4_respondents,
     label = paste0(comma(Count), "\n(", percent(pct, accuracy = 0.1), ")"),
@@ -182,4 +182,4 @@ plt_most_important <- ggplot(q4_summary, aes(x = activity, y = Count, fill = Cou
 
 plt_most_important
 
-ggsave(  filename = "./doc/activities_most_important_q4.png",  plot = plt_most_important,  width = 11,  height = 5.5,  dpi = 300)
+ggsave(  filename = "./doc/mwis_graph_activities_most_important_q4.png",  plot = plt_most_important,  width = 11,  height = 5.5,  dpi = 300)

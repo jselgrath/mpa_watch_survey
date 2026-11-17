@@ -15,7 +15,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean6.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
    glimpse()
 
 # Total number of respondents answering the barriers question
@@ -30,7 +30,7 @@ barrier_summary <- d1 %>%
   separate_longer_delim(q6_difficulties2, delim = regex(";\\s*")) %>%
   mutate(q6_difficulties2 = str_trim(q6_difficulties2)) %>%
   filter(q6_difficulties2 != "") %>%
-  count(q6_difficulties2, name = "count", sort = TRUE) %>%
+  dplyr::count(q6_difficulties2, name = "count", sort = TRUE) %>%
   mutate(
     pct = count / total_respondents,
     # Label combining count and percentage: e.g., "45 (32.1%)"
@@ -67,4 +67,4 @@ ggplot(barrier_summary, aes(x = count, y = fct_reorder(q6_difficulties2, count))
     panel.grid.major.y = element_blank()
   )
 
-ggsave("./doc/barriers_all_q6_original_categories.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_barriers_all_q6_original_categories.png",  width = 11,  height = 5.5,  dpi = 300)

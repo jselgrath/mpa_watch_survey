@@ -16,7 +16,7 @@ library(colorspace)
 remove(list=ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
-d1<-read_csv("./results/mwis_p2_clean3_maindata_non_responses.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean4_maindata_non_responses.csv")%>%
   glimpse()
 
 unique(d1$q1_3_non_response_reason)
@@ -96,7 +96,7 @@ ggplot(d2, aes(x = fct_infreq(reason_category), fill = reason_category)) +  geom
     plot.title = element_text(size = 18, hjust = 0.5),
     axis.text.x = element_text(size = 14, angle = 90, hjust = 1, vjust = 0.5, color = "black"),
     axis.text.y = element_text(size = 14, hjust = 0.5, vjust = 0.5, color = "black"),
-    axis.title.y = element_text(size = 14, face = "bold")
+    axis.title.y = element_text(size = 14)
   )
 
 ggsave("./doc/survey_non_response.png", width = 10, height = 7, dpi = 300)

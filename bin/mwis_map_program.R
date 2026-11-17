@@ -36,43 +36,43 @@ st_crs(d00)
 
 
 # survey data ------
-d1 <- read_csv("./results/mwis_p2_clean4_maindata_responses.csv") %>% 
-  mutate(
-    m3_program = recode(
+d1 <- read_csv("./results/mwis_p2_clean_final.csv") %>% 
+  dplyr::mutate(
+    m3_program = dplyr::recode(
       m3_program,
-      "Orange County Coastkeeper"   = "OC Coastkeeper",
+      "Orange County Coastkeeper"    = "OC Coastkeeper",
       "Santa Barbara Channelkeepers" = "SB Channelkeeper",
-      "TDN" = "Tolowa Dee-ni"
+      "TDN"                          = "Tolowa Dee-ni"
     )
   ) %>% 
   glimpse()
-
 
 
 # summarize site codes > counts ------------
 # program, could update to site transect
 # if make zip codes numeric drop leading 0s - need for join
 site_counts <- d1 %>% 
-  filter(!is.na(q2_zip_code)) %>% 
-  mutate(zip_clean = as.numeric(str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0"))) %>% 
-  group_by(zip_clean, m3_program) %>% 
-  summarize(n = n(), .groups = "drop")
+  dplyr::filter(!is.na(q2_zip_code)) %>% 
+  dplyr::mutate(zip_clean = as.numeric(str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0"))) %>% 
+  dplyr::count(zip_clean, m3_program, name = "n")%>%
+  glimpse()
 # view(site_counts)
 
 
 # check on how many zip include multiple programs
 # currently 38 zip codes
 zip_overlap_summary <- d1 %>% 
-  filter(!is.na(q2_zip_code)) %>% 
-  mutate(zip_clean = str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0")) %>% 
-  group_by(zip_clean) %>% 
-  summarize(
-    total_responses = n(),
-    num_programs = n_distinct(m3_program),
-    program_list = paste(unique(m3_program), collapse = ", "),
-    .groups = "drop"
-  )%>%
-  # filter(num_programs>1)%>% # to only list zips with multiple responses
+  dplyr::filter(!is.na(q2_zip_code)) %>% 
+  dplyr::mutate(zip_clean = str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0")) %>% 
+  dplyr::group_by(zip_clean) %>% 
+  dplyr::summarize(
+    total_responses = dplyr::n(),
+    num_programs    = dplyr::n_distinct(m3_program, na.rm = TRUE),
+    program         = paste(sort(unique(na.omit(m3_program))), collapse = ", "),
+    survey_county   = paste(sort(unique(na.omit(survey_county))), collapse = ", "),
+    .groups         = "drop"
+  ) %>%
+  # dplyr::filter(num_programs > 1) %>% # to only list zips with multiple programs
   glimpse()
 
 
@@ -81,7 +81,7 @@ zip_overlap_summary <- d1 %>%
 # 1: Overall Overlap Rate ---
 cat("\n=== OVERALL OVERLAP SUMMARY ===\n")
 zip_overlap_summary %>% 
-  summarize(
+  dplyr::summarize(
     total_zips = n(),
     single_program_zips = sum(num_programs == 1),
     multi_program_zips = sum(num_programs > 1),
@@ -95,8 +95,8 @@ zip_overlap_summary %>%
 # 2: Distribution of Programs per ZIP ---
 cat("\n=== ZIP CODE COUNT BY NUMBER OF PROGRAMS ===\n")
 zip_overlap_summary %>% 
-  count(num_programs, name = "number_of_zips") %>% 
-  mutate(percentage = round(number_of_zips / sum(number_of_zips) * 100, 2)) %>% 
+  dplyr::count(num_programs, name = "number_of_zips") %>% 
+  dplyr::mutate(percentage = round(number_of_zips / sum(number_of_zips) * 100, 2)) %>% 
   print()
 
 # max two programs per zip
@@ -113,15 +113,15 @@ print(multi_zips)
 cat("\n=== PAIRWISE PROGRAM OVERLAP MATRIX ===\n")
 program_zip_pairs <- d1 %>% 
   filter(!is.na(q2_zip_code)) %>% 
-  mutate(zip_clean = str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0")) %>% 
-  distinct(zip_clean, m3_program)%>%
+  dplyr::mutate(zip_clean = str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0")) %>% 
+  distinct(zip_clean, m3_program,survey_county)%>%
   glimpse()
 
 
 # Cross-join programs to find overlapping ZIP counts
 pairwise_matrix <- program_zip_pairs %>% 
-  inner_join(program_zip_pairs, by = "zip_clean", suffix = c("_A", "_B")) %>% 
-  count(m3_program_A, m3_program_B, name = "shared_zips") %>% 
+  inner_join(program_zip_pairs, by = "zip_clean", suffix = c("_A", "_B"),relationship = "many-to-many") %>% 
+  dplyr::count(m3_program_A, m3_program_B, name = "shared_zips") %>% 
   pivot_wider(names_from = m3_program_B, values_from = shared_zips, values_fill = 0)
 
 print(pairwise_matrix)
@@ -134,20 +134,22 @@ print(pairwise_matrix)
 # Summarize programs per ZIP code --------------
 zip_program_categories <- d1 %>% 
   filter(!is.na(q2_zip_code)) %>% 
-  mutate(zip_clean = as.numeric(str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0"))) %>% 
+  dplyr::mutate(zip_clean = as.numeric(str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0"))) %>% 
   group_by(zip_clean) %>% 
-  summarize(
+  dplyr::summarize(
     total_responses = n(),
     num_programs = n_distinct(m3_program),
     # Creates "Program A" for single, or "Program A / Program B" for overlap
-    program_category = paste(sort(unique(m3_program)), collapse = " / "),
+    program = paste(sort(unique(m3_program)), collapse = " / "),
+    county = paste(sort(unique(survey_county)), collapse = " / "),
     .groups = "drop"
-  )
+  )%>%
+  glimpse()
 
 
 # frequency of each category
 zip_program_categories %>% 
-  count(program_category, sort = TRUE)
+  dplyr::count(program, sort = TRUE)
 
 
 
@@ -157,13 +159,13 @@ zip_program_categories %>%
 # Join with shapefile
 map_data_programs <- d0 %>% 
   left_join(zip_program_categories, by = c("zip_code" = "zip_clean")) %>% 
-  mutate(
-    program_category = replace_na(program_category, "No Survey"),
-    program_category = factor(program_category) %>% fct_relevel("No Survey", after = Inf)
+  dplyr::mutate(
+    program = replace_na(program, "No Survey"),
+    program = factor(program) %>% fct_relevel("No Survey", after = Inf)
   )
 
 # 2. Extract active program levels (excluding "No Survey")
-active_levels <- levels(map_data_programs$program_category)
+active_levels <- levels(map_data_programs$program)
 program_levels <- setdiff(active_levels, "No Survey")
 
 # 3. Generate colors using the Batlow palette from colorspace
@@ -179,7 +181,7 @@ all_colors <- c(program_colors, "No Survey" = "grey96")
 #------------------------------------------------------------------
 
 ggplot(map_data_programs) +
-  geom_sf(aes(fill = program_category), color = "white", linewidth = 0.05) +
+  geom_sf(aes(fill = program), color = "white", linewidth = 0.05) +
   scale_fill_manual(
     values = all_colors,
     name = "Survey Program",
@@ -253,27 +255,27 @@ ggsave("./doc/mwis_map_program1.png", width = 9, height = 9, dpi = 300)
 # 1. Wrangle data with a generic "Multiple Programs" label
 zip_program_grouped <- d1 %>% 
   filter(!is.na(q2_zip_code)) %>% 
-  mutate(zip_clean = as.numeric(str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0"))) %>% 
+  dplyr::mutate(zip_clean = as.numeric(str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0"))) %>% 
   group_by(zip_clean) %>% 
-  summarize(
+  dplyr::summarize(
     total_responses = n(),
     num_programs = n_distinct(m3_program),
     # Collapses any multi-program ZIP into "Multiple Programs"
-    program_category = if_else(num_programs > 1, "Multiple Programs", first(m3_program)),
+    program = if_else(num_programs > 1, "Multiple Programs", first(m3_program)),
     .groups = "drop"
   )
 
 # 2. Join with shapefile & set factor order ("Multiple Programs" then "No Survey" at the bottom)
 map_data_grouped <- d0 %>% 
   left_join(zip_program_grouped, by = c("zip_code" = "zip_clean")) %>% 
-  mutate(
-    program_category = replace_na(program_category, "No Survey"),
-    program_category = factor(program_category) %>% 
+  dplyr::mutate(
+    program = replace_na(program, "No Survey"),
+    program = factor(program) %>% 
       fct_relevel("Multiple Programs", "No Survey", after = Inf)
   )
 
 # 3. Extract active program levels
-active_levels_g <- levels(map_data_grouped$program_category)
+active_levels_g <- levels(map_data_grouped$program)
 program_levels_g <- setdiff(active_levels_g, c("Multiple Programs", "No Survey"))
 
 # 4. Generate colors using Batlow palette for single programs, plus custom shades for special categories
@@ -290,7 +292,7 @@ all_colors_g <- c(
 
 # Plot  Map with fewer groups -----------------
 ggplot(map_data_grouped) +
-  geom_sf(aes(fill = program_category), color = "white", linewidth = 0.05) +
+  geom_sf(aes(fill = program), color = "white", linewidth = 0.05) +
   scale_fill_manual(
     values = all_colors_g,
     name = "Survey Program",

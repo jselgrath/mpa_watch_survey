@@ -20,7 +20,7 @@ remove(list=ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean4_maindata_responses.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
   glimpse()
 
 # 1. Extract and count international respondents
@@ -34,7 +34,7 @@ intl_counts <- d1 %>%
     iso3 = countrycode(residence_detail, origin = "country.name", destination = "iso3c")
   ) %>%
   filter(!is.na(iso3)) %>%
-  count(iso3, name = "count")
+  dplyr::count(iso3, name = "count")
 
 # 2. Get global administrative boundaries
 world_sf <- ne_countries(scale = "medium", returnclass = "sf") %>%

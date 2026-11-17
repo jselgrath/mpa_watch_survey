@@ -29,7 +29,7 @@ d0<-st_read("./gis_data/zip_codes_ca/california_zip_codes4.shp")%>%
 plot(d0[1])
 
 d00<-st_read("./gis_data/mpa_ca_state_124/ca_state_mpas_124.shp")%>%
-  select(name=NAME,ccr=CCR,full_name=FULLNAME,type=Type,ccr_int=CCR_Int,short_name=SHORTNAME,acres=Acres,hectares=Hectares)%>%
+  dplyr::select(name=NAME,ccr=CCR,full_name=FULLNAME,type=Type,ccr_int=CCR_Int,short_name=SHORTNAME,acres=Acres,hectares=Hectares)%>%
   st_transform(crs = st_crs(d0))%>%
   glimpse()
 st_crs(d00)
@@ -37,7 +37,7 @@ st_crs(d00)
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean4_maindata_responses.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
   glimpse()
 
 
@@ -46,7 +46,7 @@ d1<-read_csv("./results/mwis_p2_clean4_maindata_responses.csv")%>%
 zip_counts <- d1 %>% 
   filter(!is.na(q2_zip_code)) %>% 
   mutate(zip_clean = as.numeric(str_pad(as.character(q2_zip_code), width = 5, side = "left", pad = "0"))) %>% 
-  count(zip_clean, name = "count")%>%
+  dplyr::count(zip_clean, name = "count")%>%
   glimpse()
 # view(zip_counts)
 

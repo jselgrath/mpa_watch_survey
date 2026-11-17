@@ -17,7 +17,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean7.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
   glimpse()
 
 d1$q9_info_sources 
@@ -34,7 +34,7 @@ info_summary <- d1 %>%
   separate_longer_delim(q9_info_sources, delim = regex(";\\s*")) %>%
   mutate(q9_info_sources = str_trim(q9_info_sources)) %>%
   filter(q9_info_sources != "") %>%
-  count(q9_info_sources, name = "count", sort = TRUE) %>%
+  dplyr::count(q9_info_sources, name = "count", sort = TRUE) %>%
   mutate(
     pct = count / total_respondents,
     label = paste0(count, " (", percent(pct, accuracy = 0.1), ")")
@@ -75,4 +75,4 @@ ggplot(info_summary, aes(x = count, y = fct_reorder(q9_info_sources, count), fil
     panel.grid.major.y = element_blank()
   )
 
-ggsave("./doc/mwis_info_source.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_info_source.png",  width = 11,  height = 5.5,  dpi = 300)

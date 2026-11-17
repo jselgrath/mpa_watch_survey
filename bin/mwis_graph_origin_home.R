@@ -17,32 +17,27 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1 <- read_csv("./results/mwis_p2_clean4_maindata_responses.csv") %>%
+d1 <- read_csv("./results/mwis_p2_clean_final.csv") %>%
   glimpse()
 
 
 # FUNCTION -----------------------------
-summarize.origin.location <- function(d, subset.name = "all_data", local.zips = NULL) {
+summarize.origin.location <- function(d, subset.name = "all_data") {
   
   # =========================================================================
   # PART 1: Day Origin (Home vs Another Location) - Vertical Bars
   # =========================================================================
   d_origin <- d %>%
-    filter(!is.na(q1_origin), str_trim(q1_origin) != "") %>%
-    mutate(
-      origin = case_when(
-        str_detect(q1_origin, regex("^home", ignore_case = TRUE)) ~ "Home",
-        TRUE ~ "Another location"
-      )
-    )
+    filter(!is.na(origin))
   
   n_origin <- nrow(d_origin)
+  plt_origin_bar <- NULL
   
   if (n_origin > 0) {
     fixed_origin_order <- c("Home", "Another location")
     
     origin_summary <- d_origin %>%
-      count(origin, name = "Count") %>%
+      dplyr::count(origin, name = "Count") %>%
       complete(origin = factor(fixed_origin_order, levels = fixed_origin_order), fill = list(Count = 0)) %>%
       mutate(
         prop = Count / sum(Count),
@@ -75,7 +70,7 @@ summarize.origin.location <- function(d, subset.name = "all_data", local.zips = 
       theme(
         legend.position = "none",
         plot.title = element_text(size = 12, face = "bold", margin = margin(b = 12)),
-        axis.text.x = element_text(size = 12,  color = "black"),
+        axis.text.x = element_text(size = 12, color = "black"),
         axis.text.y = element_text(size = 12, color = "grey30"),
         axis.title.y = element_text(size = 14, color = "grey30", margin = margin(r = 6)),
         axis.ticks.y = element_line(color = "grey80"),
@@ -88,7 +83,7 @@ summarize.origin.location <- function(d, subset.name = "all_data", local.zips = 
       )
     
     ggsave(
-      filename = paste0("./doc/origin_", subset.name, ".png"),
+      filename = paste0("./doc/mwis_graph_origin_", subset.name, ".png"),
       plot = plt_origin_bar,
       units = "in",
       width = 4.8,
@@ -101,27 +96,11 @@ summarize.origin.location <- function(d, subset.name = "all_data", local.zips = 
   # PART 2: Where is Home? (California, Other States, International) - Vertical Bars
   # =========================================================================
   d_loc <- d %>%
-    mutate(
-      loc = case_when(
-        # 1. International
-        str_detect(international, regex("international", ignore_case = TRUE)) |
-          !is.na(q2_other_country) ~ "International",
-        
-        # 2. California (includes local county and any other CA responses)
-        (!is.null(local.zips) & (q2_zip_clean %in% as.numeric(local.zips))) |
-          (q2_zip_clean >= 90001 & q2_zip_clean <= 96162) |
-          str_detect(residence, regex("california", ignore_case = TRUE)) ~ "California",
-        
-        # 3. Other US States
-        !is.na(q2_zip_clean) |
-          str_detect(residence, regex("state_other", ignore_case = TRUE)) ~ "Other States",
-        
-        TRUE ~ NA_character_
-      )
-    ) %>%
     filter(!is.na(loc))
   
   n_loc <- nrow(d_loc)
+  plt_home_bar <- NULL
+  
   cat("\n=== WHERE IS HOME BREAKDOWN (", subset.name, ") ===\n", sep = "")
   print(table(d_loc$loc))
   
@@ -130,7 +109,7 @@ summarize.origin.location <- function(d, subset.name = "all_data", local.zips = 
     fixed_order <- c("California", "Other States", "International")
     
     home_summary <- d_loc %>%
-      count(loc, name = "Count") %>%
+      dplyr::count(loc, name = "Count") %>%
       complete(loc = factor(fixed_order, levels = fixed_order), fill = list(Count = 0)) %>%
       mutate(
         prop = Count / sum(Count),
@@ -163,7 +142,7 @@ summarize.origin.location <- function(d, subset.name = "all_data", local.zips = 
       theme(
         legend.position = "none",
         plot.title = element_text(size = 12, face = "bold", margin = margin(b = 12)),
-        axis.text.x = element_text(size = 14,  color = "black"),
+        axis.text.x = element_text(size = 14, color = "black"),
         axis.text.y = element_text(size = 12, color = "grey30"),
         axis.title.y = element_text(size = 14, color = "grey30", margin = margin(r = 6)),
         axis.ticks.y = element_line(color = "grey80"),
@@ -176,7 +155,13 @@ summarize.origin.location <- function(d, subset.name = "all_data", local.zips = 
       )
     
     ggsave(
-      filename = paste0("./doc/home_", subset.name, ".png"),plot = plt_home_bar, units = "in",width = 5.2,height = 3.5, dpi = 300)
+      filename = paste0("./doc/mwis_graph_home_", subset.name, ".png"),
+      plot = plt_home_bar,
+      units = "in",
+      width = 5.2,
+      height = 3.5,
+      dpi = 300
+    )
   }
   
   return(list(

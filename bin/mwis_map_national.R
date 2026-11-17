@@ -21,7 +21,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 options(tigris_use_cache = TRUE)
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean4_maindata_responses.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
   glimpse()
 
 # 2. Summarize counts by US state
@@ -29,7 +29,7 @@ d1<-read_csv("./results/mwis_p2_clean4_maindata_responses.csv")%>%
 state_counts <- d1 %>%
   filter(!is.na(state_resolved)) %>%
   mutate(state_clean = str_trim(state_resolved)) %>%
-  count(state_clean, name = "count")
+  dplyr::count(state_clean, name = "count")
 
 # 3. Load and prepare US spatial polygons (with AK/HI shifted)
 us_states <- states(cb = TRUE, resolution = "20m") %>%

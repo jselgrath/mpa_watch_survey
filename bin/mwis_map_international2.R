@@ -20,7 +20,7 @@ remove(list=ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean4_maindata_responses.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
   glimpse()
 
 
@@ -32,12 +32,12 @@ intl_counts <- d1 %>%
     iso3 = countrycode(residence_detail, origin = "country.name", destination = "iso3c")
   ) %>%
   filter(!is.na(iso3)) %>%
-  count(iso3, name = "count")
+  dplyr::count(iso3, name = "count")
 
 # Count Domestic (US) respondents
 us_count <- d1 %>%
   filter(str_detect(international, regex("domestic", ignore_case = TRUE))) %>%
-  summarize(count = n()) %>%
+  dplyr::summarize(count = n()) %>%
   mutate(iso3 = "USA")
 
 # Combine US and international counts

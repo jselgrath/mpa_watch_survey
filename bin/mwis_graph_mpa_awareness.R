@@ -17,7 +17,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean6.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
    glimpse()
 
 unique(d1$q7_mpa_awareness)
@@ -33,7 +33,7 @@ total_valid <- d1 %>%
 # Summarize and plot
 d1 %>%
   filter(!is.na(q7_mpa_awareness)) %>%  # remove NAs
-  count(q7_mpa_awareness, name = "count") %>%
+  dplyr::count(q7_mpa_awareness, name = "count") %>%
   mutate(
     pct = count / total_valid,
     label = paste0(count, "\n(", percent(pct, accuracy = 0.1), ")")
@@ -63,4 +63,4 @@ d1 %>%
     panel.grid.major.x = element_blank()
   )
 
-ggsave("./doc/mpa_awareness_all_q7.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_mpa_awareness_all_q7.png",  width = 11,  height = 5.5,  dpi = 300)
