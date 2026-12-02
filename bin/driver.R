@@ -10,6 +10,10 @@ library(tidyverse)
 remove(list=ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
+# TO DO - check that duplicates are removed
+
+# survey data ----------------
+
 # review data and remove unneeded columns
 source("./bin/mwis_data_cleaning.R")
 # input:  ./data/mwis_phase2_20260921.csv
@@ -49,7 +53,7 @@ source("./bin/mwis_data_cleaning6.R")
 # output:   ./results/mwis_p2_clean6.csv
 
 # clean race data
-source("./bin/mwis_data_cleaning7.R")
+source("./bin/mwis_data_cleaning7_race.R")
 # input:    ./results/mwis_p2_clean6.csv
 # output:   ./results/mwis_p2_clean7.csv
 
@@ -84,10 +88,20 @@ source("./bin/mwis_data_cleaning13.R")
 # input:    ./results/mwis_p2_clean12.csv
 # output:  ./results/mwis_p2_clean13.csv
 
+# clean transect data and merge with program transect data
+source("./bin/mwis_data_cleaning14_transect.R")
+# input:  ./results/mwis_p2_clean13.csv
+# output:  ./results/mwis_p2_clean14_transect.csv
+
+# clean misc errors 
+# source("./bin/mwis_data_cleaning_misc_encoding_errors.R")
+# input:  ./results/mwis_p2_clean14.csv
+# output:  none - moved cleaning code to first code chunk so it propagated through other cleaning
+
 # ------------------- 
 # cleaning > analysis
 source("./bin/mwis_data_for_analysis.R")
-# input:    ./results/mwis_p2_clean13.csv
+# input:    ./results/mwis_p2_clean14_transect.csv
 # output:   ./results/mwis_p2_clean_final.csv
 
 
@@ -239,4 +253,48 @@ source("./bin/mwis_graph_gender.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_gender.png
 
-# next - transect information and data -------
+
+# transect information and data -------
+# variables that might be useful: Beach Type, Access, Restrooms, Lifeguard Stations, Lot Parking, Street Parking, Surfing, Diving, Tidepooling, ADA data
+# may want to update 
+ 
+# input:    ./results/mwis_p2_clean_final.csv
+# output:  
+
+
+
+# ------------------------------------------------------
+# multi-variate graphs based on OPC and CDFW Questions ---------
+# ------------------------------------------------------
+
+# barriers and demographics (OPC 1)
+source("./bin/mwis_graph_mvar_barriers_demographics.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:
+
+# Frequency × Purpose of Visit  ( and potentially Demographics?) (OPC 2)
+source("./bin/mwis_graph_mvar_     .R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:
+
+# Home Location × Purpose of Visit (OPC 3)
+
+# Respondent clustering based on demographics, visitation, awareness, motivations, activities (OPC 4)
+
+# Purpose of Visit × Barriers to Participation (CDFW / OPC 5)
+
+# Access and Home Location  × Awareness (CDFW / OPC 6)
+
+
+# Proximity: Is MPA proximity to home related to MPA awareness?
+
+
+# Frequency of ocean/coastal area visitation (5) x Access limitations (6)
+# Frequency of ocean/coastal area visitation (5) x Importance of ocean/coastal management (10)
+# Frequency of ocean/coastal area visitation (5) x Race/ethnicity (14): Who is accessing the beach and how often? (Would also be interested to see gender (13) and language (15) crossed with frequency of visitation)
+# Access limitations (6) x Purpose of visit (3): Are there specific activities that make it worthwhile to overcome difficulties in getting to the beach? 
+
+
+
+
+

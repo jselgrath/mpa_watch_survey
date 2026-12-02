@@ -26,7 +26,7 @@ d0<-st_read("./gis_data/zip_codes_ca/california_zip_codes4.shp")%>%
   mutate(zip_code=as.numeric(zip_code))%>%
   glimpse()
 
-plot(d0[1])
+# plot(d0[1])
 
 d00<-st_read("./gis_data/mpa_ca_state_124/ca_state_mpas_124.shp")%>%
   select(name=NAME,ccr=CCR,full_name=FULLNAME,type=Type,ccr_int=CCR_Int,short_name=SHORTNAME,acres=Acres,hectares=Hectares)%>%
@@ -185,7 +185,7 @@ ggplot(map_data_programs) +
   scale_fill_manual(
     values = all_colors,
     name = "Survey Program",
-    na.value = "grey92"
+    na.value = "#f7f7f7"
   ) +
   
   # add MPAS 
@@ -194,13 +194,13 @@ ggplot(map_data_programs) +
   geom_sf(
     data = d00, 
     aes(fill = "MPAs"), 
-    color = alpha("#00588B", 0.5),
+    color = alpha("#073763", 0.7), ##00588B  #073763 #0E2841 color = alpha("#00588B", 0.5),
     linewidth = 0.2,
     alpha = 0.5 # Makes MPAs pop less
   ) +
   scale_fill_manual(
-    values = c("MPAs" = alpha("#009B95", 0.5)),
-    name = NULL # Keeps legend clean without a second title header
+    values = c("MPAs" = alpha("#073763", 0.7)), ##009B95  #0E2841 values = c("MPAs" = alpha("#009B95", 0.5)),
+    name = NULL # no second title header
   ) +
   # North Arrow
   annotation_north_arrow(
@@ -220,6 +220,7 @@ ggplot(map_data_programs) +
     pad_y = unit(0.3, "in"),
     unit_category = "imperial",
     width_hint = 0.18,
+    style = "ticks"
   ) +
     # Map Title
   annotate(
@@ -285,8 +286,8 @@ names(program_colors_g) <- program_levels_g
 # Define full color vector including "Multiple Programs" (dark charcoal/grey) and "No Survey"
 all_colors_g <- c(
   program_colors_g, 
-  "Multiple Programs" = "grey60", 
-  "No Survey"          = "grey92")
+  "Multiple Programs" = "#828282", #grey60
+  "No Survey"          = "#f7f7f7")
 
 
 
@@ -296,7 +297,7 @@ ggplot(map_data_grouped) +
   scale_fill_manual(
     values = all_colors_g,
     name = "Survey Program",
-    na.value = "grey92"
+    na.value = "#f7f7f7"
   ) +
   
   # add MPAS 
@@ -305,12 +306,12 @@ ggplot(map_data_grouped) +
   geom_sf(
     data = d00, 
     aes(fill = "MPAs"), 
-    color = alpha("#00588B", 0.5),
+    color = alpha("#073763", 0.7), ##00588B  #073763 #0E2841
     linewidth = 0.2,
-    alpha = 0.5 # Makes MPAs pop less
+    alpha = 0.5 # Makescolor = alpha("#073763", 0.7), ##00588B  #073763 #0E2841 MPAs pop less
   ) +
   scale_fill_manual(
-    values = c("MPAs" = alpha("#009B95", 0.5)),
+    color = alpha("#073763", 0.7), ##00588B  #073763 #0E2841values = c("MPAs" = alpha("#009B95", 0.5)),
     name = NULL # Keeps legend clean without a second title header
   ) +
   # North Arrow
@@ -330,7 +331,9 @@ ggplot(map_data_grouped) +
     pad_x = unit(1, "in"),
     pad_y = unit(0.3, "in"),
     unit_category = "imperial",
-    width_hint = 0.18  ) +
+    width_hint = 0.18,
+    style = "ticks") +
+  
   # Map Title
   annotate(
     "text", 
@@ -338,7 +341,7 @@ ggplot(map_data_grouped) +
     label = "MPA Watch\nIntercept\nSurvey", 
     size = 6.5, 
     fontface = "bold",
-    color = "grey30", 
+    color = "black", #grey30
     hjust = 0
   ) +
   theme_void() +
@@ -346,7 +349,7 @@ ggplot(map_data_grouped) +
     legend.position = c(0.15, 0.25),
     legend.title = element_text(size = 9, face = "bold"),
     legend.text = element_text(size = 8),
-    plot.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA), #transparent
     panel.background = element_rect(fill = "white", color = NA),
     # legend.position = c(0.12, 0.22),
     legend.box = "vertical" # Stacks MPA box 

@@ -16,7 +16,20 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 d1<-read_csv("./data/mwis_phase2_20260921.csv")%>%
   # remove columns with NA or repeated/unnecessary information
-  select(-recipientLastName,-recipientFirstName,recipientEmail,-externalDataReference,-startDate,-endDate,-status,-ipAddress,-duration,-recipientEmail,-userLanguage,-Q_RecaptchaScore)%>%
+  select(-recipientLastName,-recipientFirstName,recipientEmail,-startDate,-endDate,-status,-ipAddress,-duration,-recipientEmail,-userLanguage, -Q_RecaptchaScore,-externalDataReference)%>% 
+  mutate(ResponseID=`_recordId`)%>%
+  # fix known encoding errors
+    mutate(
+    QID6 = case_when(
+      ResponseID == "R_1joCkbH2KkgQLIx" ~ "AG Beach 01 and AG Beach 02: Duxbury Reef (EAC Marin)",
+      ResponseID %in% c("R_7MRq2ixOQaAOfMd", "R_7643DjsbV0I0iMF", "R_1mO4YuTWXbXaLb1") ~ "Unknown",
+      ResponseID == "R_6YSrHSA0owZkjWp" ~ "AG Beach 01 and AG Beach 02: Duxbury Reef (EAC Marin)",
+      .default = QID6))%>%
+  mutate(
+    QID45 = case_when(  
+        ResponseID == "R_71XEKlOZbEgMzTK" ~ "Heal the Bay",
+        .default = QID45))%>%
+  select(-ResponseID)%>%
   glimpse()
 
 # graph data to look at finished by progress
@@ -28,9 +41,7 @@ d1 %>%
   theme_minimal()
 
 unique(d1$distributionChannel) # anonymous, preview
-unique(d1$userLanguage)
-unique(d1$recipientEmail)
-unique(d1$externalDataReference)
+# unique(d1$externalDataReference)
 
 unique(d1$finished) #True, False
 unique(d1$recordedDate) # date of data entry
@@ -208,13 +219,17 @@ clean_headers_list <- c(
 )
 
 
+
+# Verify column count matches before renaming
+stopifnot(length(clean_headers_list) == ncol(d1))
+
 # update names & fix NA (change all "N/A" to NA)
 d2 <- d1 %>%
-  setNames(clean_headers_list) %>%
+  `names<-`(clean_headers_list) %>%
   slice(-1) %>%
-  mutate(across(everything(), ~ ifelse(. == "N/A", NA_character_, .)))%>% 
+  mutate(across(everything(), ~ na_if(.x, "N/A"))) %>%
   glimpse()
 
-
-write_csv(d2,"./results/mwis_p2_clean1.csv")
+dir.create("./results", showWarnings = FALSE, recursive = TRUE)
+write_csv(d2, "./results/mwis_p2_clean1.csv")
 

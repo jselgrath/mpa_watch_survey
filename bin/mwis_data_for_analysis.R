@@ -16,7 +16,7 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
 
 # survey data ------
-d1<-read_csv("./results/mwis_p2_clean13.csv")%>%
+d1<-read_csv("./results/mwis_p2_clean14_transect.csv")%>%
    glimpse()
 
 # save

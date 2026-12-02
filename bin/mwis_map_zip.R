@@ -24,13 +24,14 @@ setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 #zip codes in CA ------
 d0<-st_read("./gis_data/zip_codes_ca/california_zip_codes4.shp")%>%
   mutate(zip_code=as.numeric(zip_code))%>%
+  st_transform(3310) %>%
   glimpse()
 
-plot(d0[1])
+# plot(d0[1])
 
 d00<-st_read("./gis_data/mpa_ca_state_124/ca_state_mpas_124.shp")%>%
   dplyr::select(name=NAME,ccr=CCR,full_name=FULLNAME,type=Type,ccr_int=CCR_Int,short_name=SHORTNAME,acres=Acres,hectares=Hectares)%>%
-  st_transform(crs = st_crs(d0))%>%
+  st_transform(3310) %>%
   glimpse()
 st_crs(d00)
 
@@ -104,17 +105,18 @@ ggplot() +
   # 2. Reset the fill scale so MPAs get their own distinct legend box
   new_scale_fill() +
   
-  # 3. Layer MPAs on top with transparency (alpha = 0.5)
+  # 3. Layer MPAs on top with transparency (alpha = 0.7)
+  new_scale_fill() + # gives own legend box
   geom_sf(
     data = d00, 
     aes(fill = "MPAs"), 
-    color = alpha("#00588B", 0.5),
+    color = alpha("#073763", 0.7), ##00588B  #073763 #0E2841
     linewidth = 0.2,
-    alpha = 0.5 # Makes MPAs pop less
+    # alpha = 0.7 # Makes MPAs pop less
   ) +
   scale_fill_manual(
-    values = c("MPAs" = alpha("#009B95", 0.5)),
-    name = NULL # Keeps legend clean without a second title header
+    values = c("MPAs" = alpha("#073763", 0.7)), ##009B95  #0E2841
+    name = NULL # no second title header
   ) +
   
   # North Arrow
@@ -135,6 +137,7 @@ ggplot() +
     pad_y = unit(0.3, "in"),
     unit_category = "imperial",
     width_hint = 0.18,
+    style = "ticks"
     # text_col = "transparent"
   ) +
   

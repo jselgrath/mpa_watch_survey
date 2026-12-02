@@ -102,7 +102,9 @@ p_us <- ggplot() +
     legend.title = element_text(size = 9, face = "bold"),
     legend.text = element_text(size = 8),
     plot.margin = margin(10, 10, 10, 10)
-  )+# North Arrow
+  )+
+  
+  # North Arrow
   annotation_north_arrow(
     location = "br", 
     which_north = "true",
@@ -120,6 +122,7 @@ p_us <- ggplot() +
     pad_y = unit(0.3, "in"),
     unit_category = "imperial",
     width_hint = 0.18,
+    style = "ticks"
     # text_col = "transparent"
   ) 
 p_us
