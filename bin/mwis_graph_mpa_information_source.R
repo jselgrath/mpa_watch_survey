@@ -9,7 +9,7 @@ library(tidyverse)
 library(scales)
 library(viridis)
 library(ggplot2)
-
+library(ggtext)
 
 #----------------------------------------------------------
 remove(list=ls())
@@ -41,6 +41,12 @@ info_summary <- d1 %>%
   )
 
 # 2. Horizontal bar chart with Viridis palette
+subtitle_text <- paste0(
+  "Total respondents: n = ", total_respondents,
+  " (multiple responses allowed)<br>",
+  "Question Text: *Please share how you came to know whether or not you are at an MPA?*"
+)
+
 ggplot(info_summary, aes(x = count, y = fct_reorder(q9_info_sources, count), fill = count)) +
   geom_col(width = 0.7, show.legend = FALSE) +
   geom_text(
@@ -61,18 +67,17 @@ ggplot(info_summary, aes(x = count, y = fct_reorder(q9_info_sources, count), fil
   ) +
   labs(
     title = "Sources of Information Regarding Marine Protected Areas",
-    subtitle = paste0("Total respondents: N = ", total_respondents, " (categories are not mutually exclusive)"),
+    subtitle = subtitle_text,
     x = "Number of Respondents",
     y = NULL
   ) +
   theme_minimal(base_size = 13) +
   theme(
     plot.title = element_text(face = "bold", margin = margin(b = 4)),
-    plot.subtitle = element_text(color = "grey35", margin = margin(b = 12)),
+    plot.subtitle = element_markdown(color = "grey35", margin = margin(b = 12)),
     axis.text = element_text(color = "black", size = 11),
     axis.title.x = element_text(margin = margin(t = 10)),
     panel.grid.minor = element_blank(),
-    panel.grid.major.y = element_blank()
-  )
+    panel.grid.major.y = element_blank())
 
 ggsave("./doc/mwis_graph_info_source.png",  width = 11,  height = 5.5,  dpi = 300)

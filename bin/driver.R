@@ -89,9 +89,16 @@ source("./bin/mwis_data_cleaning13.R")
 # output:  ./results/mwis_p2_clean13.csv
 
 # clean transect data and merge with program transect data
-source("./bin/mwis_data_cleaning14_transect.R")
+source("./bin/mwis_data_cleaning14_transect2.R")
 # input:  ./results/mwis_p2_clean13.csv
 # output:  ./results/mwis_p2_clean14_transect.csv
+
+
+# this version has output of errors from GIS file that are missing info
+# source("./bin/mwis_data_cleaning14_transect.R")
+# input:  ./results/mwis_p2_clean13.csv
+# output:  
+
 
 # clean misc errors 
 # source("./bin/mwis_data_cleaning_misc_encoding_errors.R")
@@ -267,15 +274,26 @@ source("./bin/mwis_graph_gender.R")
 # multi-variate graphs based on OPC and CDFW Questions ---------
 # ------------------------------------------------------
 
-# barriers and demographics (OPC 1)
+# barriers and demographics (OPC 1) - horizontal bar graphs
 source("./bin/mwis_graph_mvar_barriers_demographics.R")
 # input:    ./results/mwis_p2_clean_final.csv
-# output:
+# output:   ./doc/mwis_graph_mvar_barriers_writein_race.png
+#           ./doc/tbl_barrier_by_race.csv
+#           ./doc/mwis_graph_mvar_barriers_orig_race.png
 
-# Frequency × Purpose of Visit  ( and potentially Demographics?) (OPC 2)
-source("./bin/mwis_graph_mvar_     .R")
+# same as above but vertical bar graphs
+source("./bin/mwis_graph_mvar_barriers_demographics2.R")
 # input:    ./results/mwis_p2_clean_final.csv
-# output:
+# output:   ./doc/mwis_graph_mvar_race_barrier_v1_pct
+#           ./doc/mwis_graph_mvar_race_barrier_v2_pct
+
+# table of calculations
+source("mwis_table_mvar_barrier_race.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/tbl_barrier_race.csv
+
+# Frequency × Purpose of Visit  (and potentially Demographics?) (OPC 2)
+
 
 # Home Location × Purpose of Visit (OPC 3)
 

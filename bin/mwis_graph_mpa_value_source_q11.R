@@ -48,7 +48,14 @@ mpa_values_summary <- d1 %>%
 # View summary table in console
 print(mpa_values_summary)
 
-# 2. Horizontal Bar Plot
+# 2. Horizontal Bar Plot ---------
+subtitle_text <- paste0(
+  "Total respondents: n = ", total_respondents,
+  " (multiple responses allowed)<br>",
+  "Question Text: *Thinking about your previous response, briefly explain why you feel that way.<br>",
+  "(Previous: How important is it to have ocean and/or coastal zones be managed to support conservation for ocean health?)*"
+)
+
 ggplot(mpa_values_summary, aes(x = count, y = fct_reorder(q11_mpa_value3, count), fill = count)) +
   geom_col(width = 0.7, show.legend = FALSE) +
   geom_text(
@@ -69,14 +76,14 @@ ggplot(mpa_values_summary, aes(x = count, y = fct_reorder(q11_mpa_value3, count)
   ) +
   labs(
     title = "Perceived Values & Reasons for Ocean Management and MPAs",
-    subtitle = paste0("Total respondents: N = ", total_respondents, " (categories are not mutually exclusive)"),
+    subtitle = subtitle_text,
     x = "Number of Mentions",
     y = NULL
   ) +
   theme_minimal(base_size = 13) +
   theme(
     plot.title = element_text(face = "bold", margin = margin(b = 4)),
-    plot.subtitle = element_text(color = "grey35", margin = margin(b = 12)),
+    plot.subtitle = element_markdown(color = "grey35", margin = margin(b = 12)),
     axis.text = element_text(color = "black", size = 11),
     axis.title.x = element_text(margin = margin(t = 10)),
     panel.grid.minor = element_blank(),

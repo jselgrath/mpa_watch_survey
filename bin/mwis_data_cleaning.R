@@ -29,6 +29,8 @@ d1<-read_csv("./data/mwis_phase2_20260921.csv")%>%
     QID45 = case_when(  
         ResponseID == "R_71XEKlOZbEgMzTK" ~ "Heal the Bay",
         .default = QID45))%>%
+  filter(ResponseID!="R_1B1gNfcpTRdG0yR")%>%
+  mutate(QID6=if_else(QID6=="Matlahuyal 1 (WILDCOAST","Matlahuyal 1 (WILDCOAST)",QID6))%>%
   select(-ResponseID)%>%
   glimpse()
 
