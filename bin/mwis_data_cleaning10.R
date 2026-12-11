@@ -2,20 +2,45 @@
 # California Marine Sanctuary Foundation
 # MPA Watch: Intercept Survey
 
-# Goal: clean activities
+# Goal: clean activities/ purpose for going to the ocean
 # ------------------
 
 library(tidyverse)
 library(stringr)
 
 #----------------------------------------------------------
-remove(list=ls())
+remove(list = ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
+clean_basic_text <- function(x) {
+  x_chr <- as.character(x)
+  out <- stringr::str_squish(x_chr)
+  # Normalize non-breaking/typographic hyphens to standard "-"
+  out <- stringr::str_replace_all(out, "[\u2010\u2011\u2012\u2013\u2014\u2212]", "-")
+  # Normalize curly quotes to straight quotes
+  out <- stringr::str_replace_all(out, "[\u201c\u201d]", "\"")
+  out <- stringr::str_replace_all(out, "[\u2018\u2019]", "'")
+  # Strip leading or trailing quotes (even if unbalanced)
+  out <- stringr::str_replace_all(out, "^[\"']+|[\"']+$", "")
+  out <- stringr::str_squish(out)
+  dplyr::na_if(out, "")
+}
 
-# survey data ------
-d1<-read_csv("./results/mwis_p2_clean9.csv")%>%
-  glimpse()
+# Include q4_purpose_most_important_text when reading d1
+d1 <- read_csv("./results/mwis_p2_clean9.csv", show_col_types = FALSE) %>%
+  dplyr::mutate(
+    dplyr::across(
+      dplyr::any_of(c("q3_purpose", "q3_purpose_text","q4_purpose_most_important" ,"q4_purpose_most_important_text")),
+      clean_basic_text
+    ),
+    q4_purpose_most_important_text = dplyr::if_else(
+      !is.na(q4_purpose_most_important_text) &
+        stringr::str_to_lower(q4_purpose_most_important_text) == "breathing in the planet",
+      "breathing in the planet",
+      q4_purpose_most_important_text
+    )
+  ) %>%
+  dplyr::glimpse()
 
 # -------------------------------------------------------------------------
 # 1. Standardized Activity Label Lookup Mapping
@@ -58,7 +83,14 @@ text_to_category_multi <- c(
   "hiking and biking"                           = "Walking/Running/Hiking,Cycling/Skating",
   "Hiking, getting lunch (after hike)"          = "Walking/Running/Hiking,Family/Group Activities",
   "exercise"                                    = "Walking/Running/Hiking",
-  
+  # Walking/Running/Hiking & Cycling
+  "hiking and biking"                           = "Walking/Running/Hiking,Cycling/Skating",
+  "hiking & biking"                             = "Walking/Running/Hiking,Cycling/Skating",
+  "Hiking & Biking"                             = "Walking/Running/Hiking,Cycling/Skating",
+  "Moving"                                      = "Walking/Running/Hiking",
+  "moving"                                      = "Walking/Running/Hiking",
+
+
   # Nature Observation
   "Birding"                                     = "Nature Observation",
   "tidepools"                                   = "Nature Observation",
@@ -76,7 +108,7 @@ text_to_category_multi <- c(
   "Learning"                                    = "Nature Observation",
   "school"                                      = "Nature Observation",
   "Photos"                                      = "Nature Observation",
-  
+
   # Family/Group Activities & Celebrations & Dining
   "Family"                                      = "Family/Group Activities",
   "Enjoying nature with kids/fam"               = "Family/Group Activities,Nature Observation",
@@ -121,7 +153,7 @@ text_to_category_multi <- c(
   "coffee"                                      = "Family/Group Activities",
   "Bear Flag Poke"                              = "Family/Group Activities",
   "breakfast with a view"                       = "Enjoying Views/Sunsets,Family/Group Activities",
-  
+
   # Meditation/Relaxing/Art/Health
   "Relaxing"                                    = "Meditation/Relaxing/Art/Health",
   "tanning"                                     = "Meditation/Relaxing/Art/Health",
@@ -135,6 +167,20 @@ text_to_category_multi <- c(
   "picnic/ get away from civilization. Nature is nothingness compared to human development. Going back to nature" = "Family/Group Activities,Meditation/Relaxing/Art/Health",
   "painting with club"                          = "Meditation/Relaxing/Art/Health",
   "painting class"                              = "Meditation/Relaxing/Art/Health",
+  "meditation"                                  = "Meditation/Relaxing/Art/Health",
+  "Meditation"                                  = "Meditation/Relaxing/Art/Health",
+  "reading"                                     = "Meditation/Relaxing/Art/Health",
+  "Reading"                                     = "Meditation/Relaxing/Art/Health",
+  "sun-bathing"                                 = "Meditation/Relaxing/Art/Health",
+  "Sun-bathing"                                 = "Meditation/Relaxing/Art/Health",
+  "sunbathing"                                  = "Meditation/Relaxing/Art/Health",
+  "Sunbathing"                                  = "Meditation/Relaxing/Art/Health",
+  "sun-bathing"                                  = "Meditation/Relaxing/Art/Health",
+  "\"Breathing in the planet\""                 = "Meditation/Relaxing/Art/Health",
+  "\"Breathing in the planet"                   = "Meditation/Relaxing/Art/Health",
+  "Breathing in the planet"                     = "Meditation/Relaxing/Art/Health",
+  "breathing in the planet"                     = "Meditation/Relaxing/Art/Health",
+  
   
   # Enjoying Views/Sunsets
   "Watching sunset"                             = "Enjoying Views/Sunsets",
@@ -144,44 +190,44 @@ text_to_category_multi <- c(
   "nice weather"                                = "Enjoying Views/Sunsets",
   "hot and enjoying weather"                    = "Enjoying Views/Sunsets",
   "Passing by, got out to see view"             = "Enjoying Views/Sunsets",
-  
+
   # Beach Games/Sports/Yoga
   "Yoga"                                        = "Beach Games/Sports/Yoga",
   "Yoga, stretch, guitar"                       = "Beach Games/Sports/Yoga,Meditation/Relaxing/Art/Health",
   "Pickleball"                                  = "Beach Games/Sports/Yoga",
   "dancing"                                     = "Beach Games/Sports/Yoga",
   "Junior lifeguards tournament"                = "Beach Games/Sports/Yoga",
-  
+
   # Volunteering
   "Beach cleanups"                              = "Volunteering",
   "cleaning the beach (individually)"           = "Volunteering",
   "Metal Detecting (for safety of visitors)"    = "Volunteering",
   "Help out the elderly"                        = "Volunteering",
   "Not littering"                               = "Volunteering",
-  
+
   # Paddle/Kayak/Canoe
   "Kayaking"                                    = "Paddle/Kayak/Canoe",
   "kitesurfing"                                 = "Paddle/Kayak/Canoe",
-  
+
   # Festivals
   "Terranea Resort Food and Wine Festival"      = "Festivals",
   "Morgan Horse Show"                           = "Festivals",
-  
+
   # Cultural/Religious Ceremonies
   "ceremony"                                    = "Cultural/Religious Ceremonies",
   "mystical communication"                      = "Cultural/Religious Ceremonies",
-  
+
   # Paid Work
   "Coffee Importer"                             = "Paid Work",
   "Business+Pleasure"                           = "Paid Work,Family/Group Activities",
-  
+
   # Cycling/Skating
   "Biking"                                      = "Cycling/Skating",
-  
+
   # Another Activity
-  "Transitioning Moving"                        = "Another Activity",
-  "Transitioning moving"                        = "Another Activity",
-  "on the way home"                             = "Another Activity"
+  "Transitioning Moving"                        = "Enjoying Views/Sunsets",
+  "Transitioning moving"                        = "Enjoying Views/Sunsets",
+  "on the way home"                             = "Enjoying Views/Sunsets"
 )
 
 # -------------------------------------------------------------------------
@@ -190,7 +236,10 @@ text_to_category_multi <- c(
 clean_raw_activities <- function(x) {
   x %>%
     str_replace_all("Bicycling,\\s*roller skating,\\s*skateboarding,\\s*etc\\.?", "Bicycling/Roller skating/Skateboarding") %>%
-    str_replace_all("Relaxing,\\s*reading,\\s*sun-bathing,\\s*meditation", "Meditation/Reading/Relaxing/Art") %>%
+    str_replace_all(
+      "Relaxing,\\s*reading,(?:\\s*reading,)?\\s*sun-?bathing,\\s*meditation",
+      "Meditation/Reading/Relaxing/Art"
+    ) %>%
     str_replace_all("Observing or photographing nature or wildlife,\\s*outdoor education", "Nature Observing/Photographing/Education/Research") %>%
     str_replace_all("Festivals with music and(/or)? food(\\s*\\(e\\.g\\., earth day\\))?", "Festivals") %>%
     str_replace_all("Beach games or sports(\\s*\\(e\\.g\\., frisbee, volleyball, yoga\\))?", "Beach games/Sports/Yoga") %>%
@@ -203,54 +252,52 @@ clean_raw_activities <- function(x) {
     str_replace_all("Walking or running", "Walking/Running/Hiking") %>%
     str_replace_all("Swimming or bodysurfing", "Swimming/Bodysurfing") %>%
     str_replace_all("Fishing or collecting food\\s+", "Fishing or collecting food") %>%
+    str_replace_all("\\b[Mm]oving\\b", "Walking/Running/Hiking") %>%
     str_replace_all("Other,\\s*please specify:?", "Another activity") %>%
     str_replace_all("None of the above", "Another activity") %>%
     str_replace_all("\\s*\\([^)]*\\)", "") %>%
     str_trim()
 }
 
+
 # -------------------------------------------------------------------------
 # 4. Helper Function: Combine Standard Selections & Categorized Write-Ins
 # -------------------------------------------------------------------------
 merge_purpose_categories <- function(raw_purpose, raw_text, lookup_map, labels_map) {
-  # Clean base choice
   cleaned_base <- clean_raw_activities(raw_purpose)
-  
-  # Map text write-in
-  trimmed_text <- str_trim(raw_text)
-  mapped_text <- unname(lookup_map[trimmed_text])
-  
-  # Vectorized processing row by row
+
+  trimmed_text <- str_trim(as.character(raw_text))
+  lower_map <- stats::setNames(unname(lookup_map), stringr::str_to_lower(names(lookup_map)))
+
+  mapped_text <- dplyr::coalesce(
+    unname(lookup_map[trimmed_text]),
+    unname(lower_map[stringr::str_to_lower(trimmed_text)])
+  )
+
   purrr::map2_chr(cleaned_base, mapped_text, function(base, text_cats) {
     if (is.na(base) && is.na(text_cats)) return(NA_character_)
-    
-    # 1. Parse base categories
+
     base_vec <- character(0)
     if (!is.na(base) && base != "") {
       raw_items <- str_split(base, ",")[[1]] %>% str_trim()
       base_vec <- unname(labels_map[raw_items])
-      # Fallback to item itself if already standardized
       base_vec[is.na(base_vec)] <- raw_items[is.na(base_vec)]
     }
-    
-    # 2. Parse mapped write-in categories
+
     text_vec <- character(0)
     if (!is.na(text_cats) && text_cats != "") {
       text_vec <- str_split(text_cats, ",")[[1]] %>% str_trim()
     }
-    
-    # 3. Combine both
+
     all_cats <- c(base_vec, text_vec)
-    
-    # 4. If a substantive category was added from write-in, remove the placeholder "Another Activity"
+
     has_substantive <- any(!all_cats %in% c("Another Activity", "Another activity", ""))
     if (has_substantive) {
       all_cats <- all_cats[!all_cats %in% c("Another Activity", "Another activity")]
     }
-    
-    # 5. Deduplicate and collapse
+
     unique_cats <- unique(all_cats[all_cats != "" & !is.na(all_cats)])
-    
+
     if (length(unique_cats) == 0) return(NA_character_)
     paste(unique_cats, collapse = ",")
   })
@@ -268,7 +315,7 @@ d2 <- d1 %>%
     } else {
       NA_character_
     },
-    
+
     # Unified, categorized combinations
     q3_purpose2 = merge_purpose_categories(
       raw_purpose = q3_purpose,
@@ -276,7 +323,7 @@ d2 <- d1 %>%
       lookup_map  = text_to_category_multi,
       labels_map  = activity_labels
     ),
-    
+
     q4_purpose_most_important2 = if ("q4_purpose_most_important_text" %in% names(.)) {
       merge_purpose_categories(
         raw_purpose = q4_purpose_most_important,
@@ -294,13 +341,54 @@ d2 <- d1 %>%
     }
   )
 
-# Verify updated columns
+# check
+d2 %>%
+  dplyr::select(q3_purpose, q3_purpose_text, q3_purpose2) %>%
+  filter(!is.na(q3_purpose_text)) %>%
+filter(!is.na(q3_purpose_text), str_detect(q3_purpose_text, regex("sun", ignore_case = TRUE)))%>%
+  head(15)
+
 d2 %>%
   dplyr::select(q3_purpose, q3_purpose_text, q3_purpose2) %>%
   filter(!is.na(q3_purpose_text)) %>%
   head(15)
 
-# -------------------------------------------------------------------------
+d2 %>%
+  dplyr::select(q4_purpose_most_important, q4_purpose_most_important_text, q4_purpose_most_important2) %>%
+  filter(!is.na(q4_purpose_most_important_text)) %>%
+  head(15)
+
+# fix case where write ins have more than one response. pick first item in list (only a couple of instances, but it messes with later graphing)
+d2 %>%
+  dplyr::filter(!is.na(q4_purpose_most_important_text)) %>%
+  dplyr::select(q4_purpose_most_important, q4_purpose_most_important_text, q4_purpose_most_important2) %>%
+  dplyr::mutate(
+    raw_dump = vapply(
+      q4_purpose_most_important2,
+      function(x) paste(capture.output(dput(x)), collapse = ""),
+      character(1)
+    )
+  ) %>%
+  head(15)
+
+d3 <- d2 %>%
+  dplyr::mutate(
+    q4_purpose_most_important2 = stringr::str_trim(
+      stringr::str_remove(as.character(q4_purpose_most_important2), ",.*$")
+    )
+  )
+
+# check 
+d3 %>%
+  dplyr::select(q4_purpose_most_important, q4_purpose_most_important_text, q4_purpose_most_important2) %>%
+  dplyr::filter(!is.na(q4_purpose_most_important_text)) %>%
+  head(15)
+
+d3 %>%
+  dplyr::filter(!is.na(q3_purpose_text), is.na(q3_purpose_text_category)) %>%
+  dplyr::count(q3_purpose_text, sort = TRUE)
+
+# -------------------------------------------------------------------
 # save ----
 # -------------------------------------------------------------------------
-write_csv(d2, "./results/mwis_p2_clean10.csv")
+write_csv(d3, "./results/mwis_p2_clean10.csv")

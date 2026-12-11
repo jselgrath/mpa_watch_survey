@@ -23,6 +23,7 @@ library(janitor)
 
 # "Point Vicente (Heal the Bay)" = 4 transects ("Point Vicente SMCA Boating", "PVSMCA1", "PVSMCA2", "PVSMCA3") at 
 
+# notes from Zoe: This past summer we did SMR2a, SMCA3, and PVSMCA1. In 2025 it was just SMR2a and PVSMCA1. 
 #----------------------------------------------------------
 remove(list=ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
@@ -59,9 +60,9 @@ crosswalk <- tribble(
   "Scripps 2 (WILDCOAST)",                                  "Scripps 2",
   "Pyramid Point 2 (Tolowa Dee-ni' Nation)",                "Pyramid Point 2",
   "Table Rock (OCCK)",                                      "Table Rock DP-SMCA",
-  "Point Dume (Heal the Bay)",                              "Point Dume SMR", 
-  "Point Vicente (Heal the Bay)",                           "Point Vicente SMCA",
-  "North Zuma Beach (Heal the Bay)",                        "Point Dume SMCA"
+  "Point Dume (Heal the Bay)",                              "SMR2a", 
+  "Point Vicente (Heal the Bay)",                           "PVSMCA1",
+  "North Zuma Beach (Heal the Bay)",                        "SMCA3"
 )
 
 # look at qualities of transects
@@ -147,6 +148,7 @@ transect_lookup <- crosswalk %>%
 d3 <- d2 %>%
   dplyr::left_join(transect_lookup, by = c("m4_site_transect" = "survey_transect")) %>%
   dplyr::left_join(d1, by = c("trans_id" = "trans_id")) %>%
+  mutate(mpa_b2 = dplyr::if_else(mpa_b == 1, "MPA", "Non-MPA"))%>%
   dplyr::glimpse()
 
 d3%>%
