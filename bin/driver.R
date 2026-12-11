@@ -300,6 +300,12 @@ source("mwis_table_mvar_barrier_race.R")
 # Respondent clustering based on demographics, visitation, awareness, motivations, activities (OPC 4)
 
 # Purpose of Visit × Barriers to Participation (CDFW / OPC 5)
+source("./bin/mwis_graph2_barriers_activity.R")
+#           ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph2_barriers_purpose_most.png
+#           ./doc/tbl_mvar_barriers_purpose_most.csv
+#           ./doc/mwis_graph2_barriers_by_purpose.png
+#           ./doc/tbl2_barriers_by_purpose.csv
 
 # Access and Home Location  × Awareness (CDFW / OPC 6)
 

@@ -2,7 +2,7 @@
 # California Marine Sanctuary Foundation
 # MPA Watch: Intercept Survey
 
-# Goal: ocean management
+# Goal: q10 - ocean management: How important is it to have ocean and/or coastal zones be managed to support conservation for ocean health? 
 # ------------------
 
 library(tidyverse)
@@ -36,51 +36,67 @@ d2 <- d1 %>%
       value == "Very unimportant" ~ -pct,
       value == "Unimportant"      ~ -pct,
       value == "Neutral"          ~ 0,
-      value == "Important"        ~ pct,
-      value == "Very important"   ~ pct
+      value == "Very important"   ~ pct,
+      value == "Important"        ~ pct
+      
     ),
     opinion2 = "Importance of ocean management"
   ) %>%
   glimpse()
 
+
+
 # Set factor levels for stacking order
 d2$value <- factor(
   d2$value,
-  levels = c("Very important", "Important", "Neutral", "Unimportant", "Very unimportant")
+  levels = c(
+    "Very unimportant",
+    "Unimportant",
+    "Neutral",
+    "Very important",
+    "Important"
+    
+  )
 )
 
 # 2. Diverging Bar Graph
-ggplot(d2, aes(y = opinion2, x = pct2, fill = value)) + 
+ggplot(d2, aes(y = opinion2, x = pct2, fill = value)) +
   geom_col(width = 0.5) +
   geom_vline(xintercept = 0, color = "black", linewidth = 0.8) +
   scale_fill_manual(
     values = c(
-      "Very important"   = "#002F70",
-      "Important"        = "#879FDB",
-      "Neutral"          = "grey60",
+      "Very unimportant" = "#5F1415",
       "Unimportant"      = "#DA8A8B",
-      "Very unimportant" = "#5F1415"
+      "Neutral"          = "grey60",
+      "Important"        = "#879FDB",
+      "Very important"   = "#002F70"
     ),
-    breaks = c("Very unimportant", "Unimportant", "Neutral", "Important", "Very important"),
+    breaks = c(
+      "Very unimportant",
+      "Unimportant",
+      "Neutral",
+      "Important",
+      "Very important"
+    ),
     name = ""
   ) +
   scale_x_continuous(
     limits = c(-1, 1),
-    labels = function(x) percent(abs(x)) # Displays negative values as positive percentages
+    labels = function(x) percent(abs(x))
   ) +
   labs(
     title = "Importance of Ocean Management",
     x = "% of Respondents",
     y = ""
   ) +
-  theme_bw(base_size = 13) +
+  theme_bw(base_size = 20) +
   theme(
     plot.title = element_text(face = "bold", margin = margin(b = 10)),
-    axis.text.y = element_blank(),   # Removes label text on y-axis
-    axis.ticks.y = element_blank(),  # Removes tick marks on y-axis
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
     legend.position = "bottom",
     panel.grid.minor = element_blank()
   )
 
 
-ggsave("./doc/mwis_graph_ocean_management_q10.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_q10_ocean_management.png",  width = 9.5,  height = 4.5,  dpi = 300)
