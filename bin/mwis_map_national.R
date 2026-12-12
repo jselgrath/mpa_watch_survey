@@ -55,11 +55,11 @@ us_map_binned <- us_map_data %>%
       count >= 2  & count <= 5  ~ "2–5",
       count >= 6  & count <= 20 ~ "6–20",
       count >= 21 & count <= 50 ~ "21–50",
-      count > 50                ~ ">50"
+      count > 50                ~ ">1,100"
     ),
     count_cat = factor(
       count_cat,
-      levels = c("0", "1", "2–5", "6–20", "21–50", ">50")
+      levels = c("0", "1", "2–5", "6–20", "21–50", ">1,100")
     )
   )
 
@@ -75,7 +75,7 @@ p_us <- ggplot() +
   ) +
   scale_fill_manual(
     values = c(
-      ">50"   = sunset_colors_us[5],
+      ">1,100"   = sunset_colors_us[5],
       "21–50" = sunset_colors_us[4],
       "6–20"  = sunset_colors_us[3],
       "2–5"   = sunset_colors_us[2],
@@ -83,7 +83,7 @@ p_us <- ggplot() +
       "0"     = "grey92"
     ),
     name = "No.\nResponses",
-    breaks = c(">50", "21–50", "6–20", "2–5", "1", "0")
+    breaks = c(">1,100", "21–50", "6–20", "2–5", "1", "0")
   ) +
   # annotate(
   #   "text",

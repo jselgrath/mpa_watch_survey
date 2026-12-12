@@ -148,7 +148,7 @@ transect_lookup <- crosswalk %>%
 d3 <- d2 %>%
   dplyr::left_join(transect_lookup, by = c("m4_site_transect" = "survey_transect")) %>%
   dplyr::left_join(d1, by = c("trans_id" = "trans_id")) %>%
-  mutate(mpa_b2 = dplyr::if_else(mpa_b == 1, "MPA", "Non-MPA"))%>%
+  mutate(mpa_b2 = dplyr::if_else(mpa_b == 1, "MPA Site", "Non-MPA Site"))%>%
   dplyr::glimpse()
 
 d3%>%

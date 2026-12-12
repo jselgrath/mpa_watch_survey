@@ -4,7 +4,7 @@
 
 # Goal: mpa awareness
 
-# question: Prior to this survey, were you aware that California has Marine Protected Areas?
+# Question: Prior to this survey, were you aware that California has Marine Protected Areas?
 
 # ------------------
 
@@ -24,6 +24,7 @@ d1 <- read_csv("./results/mwis_p2_clean_final.csv", show_col_types = FALSE) %>%
   glimpse()
 
 unique(d1$q7_mpa_awareness)
+unique(d1$mpa_b2)
 
 table(d1$q7_mpa_awareness, useNA = "always")
 
@@ -83,7 +84,7 @@ d2_mpa <- d2 %>%
   dplyr::mutate(
     mpa_b2 = factor(
       stringr::str_trim(as.character(mpa_b2)),
-      levels = c("MPA", "Non-MPA")
+      levels = c("MPA Site", "Non-MPA Site")
     )
   )
 

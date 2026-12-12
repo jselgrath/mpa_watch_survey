@@ -23,7 +23,7 @@ d1 <- read_csv("./results/mwis_p2_clean_final.csv") %>%
     m3_program = dplyr::recode(
       m3_program,
       "Orange County Coastkeeper"    = "OC Coastkeeper",
-      "Santa Barbara Channelkeepers" = "SB Channelkeeper",
+      "Santa Barbara Channelkeeper" = "SB Channelkeeper",
       "TDN"                          = "Tolowa Dee-ni"
     ),
     survey_county = dplyr::recode_values(
@@ -39,6 +39,8 @@ d1 <- read_csv("./results/mwis_p2_clean_final.csv") %>%
     survey_county = factor(survey_county, levels = county_order),
     state_clean = str_trim(state_resolved)
   )
+
+unique(d1$m3_program)
 
 # Fetch shifted US state boundaries (AK, HI, PR shifted cleanly below CONUS)
 us_states <- states(cb = TRUE, resolution = "20m") %>%
@@ -219,6 +221,8 @@ ggsave("./doc/mwis_map_us_program_faceted.png", p_map3, width = 12, height = 8, 
 state_by_county_counts <- d1 %>%
   dplyr::filter(!is.na(state_clean), !is.na(survey_county)) %>%
   dplyr::count(state_clean, survey_county, name = "count")
+
+unique(state_by_county_counts$count)
 
 # Create a complete grid so every survey county gets all 50 states
 grid_base_county <- expand_grid(

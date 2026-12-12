@@ -185,7 +185,7 @@ ggplot(map_data_programs) +
   scale_fill_manual(
     values = all_colors,
     name = "Survey Program",
-    na.value = "#f7f7f7"
+    na.value = "grey92" #"#f7f7f7"
   ) +
   
   # add MPAS 
@@ -287,78 +287,75 @@ names(program_colors_g) <- program_levels_g
 all_colors_g <- c(
   program_colors_g, 
   "Multiple Programs" = "#828282", #grey60
-  "No Survey"          = "#f7f7f7")
+  "No Survey"          = "grey92") #"#f7f7f7")
 
 
 
-# Plot  Map with fewer groups -----------------
+# Plot map with fewer groups ----------------------------------------------
 ggplot(map_data_grouped) +
   geom_sf(aes(fill = program), color = "white", linewidth = 0.05) +
   scale_fill_manual(
     values = all_colors_g,
     name = "Survey Program",
-    na.value = "#f7f7f7"
+    na.value = "grey92"
   ) +
-  
-  # add MPAS 
-  # Reset the fill scale so MPAs get their own distinct legend box
-  new_scale_fill() +
+
+  # Add MPAs with a separate fill scale for a distinct legend entry
+  ggnewscale::new_scale_fill() +
   geom_sf(
-    data = d00, 
-    aes(fill = "MPAs"), 
-    color = alpha("#073763", 0.7), ##00588B  #073763 #0E2841
+    data = d00,
+    aes(fill = "MPAs"),
+    color = scales::alpha("#073763", 0.7),
     linewidth = 0.2,
-    alpha = 0.5 # Makescolor = alpha("#073763", 0.7), ##00588B  #073763 #0E2841 MPAs pop less
+    alpha = 0.5
   ) +
   scale_fill_manual(
-    color = alpha("#073763", 0.7), ##00588B  #073763 #0E2841values = c("MPAs" = alpha("#009B95", 0.5)),
-    name = NULL # Keeps legend clean without a second title header
+    values = c("MPAs" = scales::alpha("#009B95", 0.5)),
+    name = NULL
   ) +
-  # North Arrow
-  annotation_north_arrow(
-    location = "bl", 
-    which_north = "true",
-    pad_x = unit(1.7, "in"), 
-    pad_y = unit(0.65, "in"),
-    height = unit(0.5, "in"),
-    width = unit(0.3, "in"),
-    style = north_arrow_orienteering(text_size = 6)
-  ) +
-  
-  # Scale Bar
-  annotation_scale(
+
+  # North arrow
+  ggspatial::annotation_north_arrow(
     location = "bl",
-    pad_x = unit(1, "in"),
-    pad_y = unit(0.3, "in"),
+    which_north = "true",
+    pad_x = grid::unit(1.7, "in"),
+    pad_y = grid::unit(0.65, "in"),
+    height = grid::unit(0.5, "in"),
+    width = grid::unit(0.3, "in"),
+    style = ggspatial::north_arrow_orienteering(text_size = 6)
+  ) +
+
+  # Scale bar
+  ggspatial::annotation_scale(
+    location = "bl",
+    pad_x = grid::unit(1, "in"),
+    pad_y = grid::unit(0.3, "in"),
     unit_category = "imperial",
     width_hint = 0.18,
-    style = "ticks") +
-  
-  # Map Title
+    style = "ticks"
+  ) +
+
+  # Map title
   annotate(
-    "text", 
-    x = I(0.46), y = I(0.82), 
-    label = "MPA Watch\nIntercept\nSurvey", 
-    size = 6.5, 
+    "text",
+    x = I(0.46),
+    y = I(0.82),
+    label = "MPA Watch\nIntercept\nSurvey",
+    size = 6.5,
     fontface = "bold",
-    color = "black", #grey30
+    color = "black",
     hjust = 0
   ) +
   theme_void() +
   theme(
-    legend.position = c(0.15, 0.25),
-    legend.title = element_text(size = 9, face = "bold"),
-    legend.text = element_text(size = 8),
-    plot.background = element_rect(fill = "white", color = NA), #transparent
+    text = element_text(color = "black"),
+    legend.position = "inside",
+    legend.position.inside = c(0.15, 0.25),
+    legend.title = element_text(size = 9, face = "bold", color = "black"),
+    legend.text = element_text(size = 8, color = "black"),
+    plot.background = element_rect(fill = "white", color = NA),
     panel.background = element_rect(fill = "white", color = NA),
-    # legend.position = c(0.12, 0.22),
-    legend.box = "vertical" # Stacks MPA box 
+    legend.box = "vertical"
   )
 
-
-ggsave("./doc/mwis_map_program2.png", width = 9, height = 9, dpi = 300)
-
-
-
-
-
+ggsave("./doc/mwis_map_program2.png", width = 9, height = 9, dpi = 300, bg = "white")

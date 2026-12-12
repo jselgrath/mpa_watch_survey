@@ -117,7 +117,7 @@ source("./bin/mwis_data_for_analysis.R")
 
 # -------------------
 # summarize no-responses
-source("./bin/mwis_graph_non-responses.R")
+source("./bin/mwis_graph_q0_non-responses.R")
 # input: ./results/mwis_p2_clean4_maindata_non_responses.csv
 # output:  ./doc/survey_non_response.png
 #         ./results/mwis_p2_clean3_maindata_non_responses2.csv # includes categories
@@ -164,6 +164,19 @@ source("./bin/mwis_map_international2.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_map_international2.png
 
+# --------------------------
+# metadata ----
+# --------------------------
+# season and time
+source("./bin/mwis_graph_meta_season_time.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph_meta_survey_season.png
+#           ./doc/mwis_graph_meta_survey_season_mpa.png
+#           ./doc/mwis_graph_meta_survey_season_program.png
+#           ./doc/mwis_graph_meta_transect_time.png
+#           ./doc/mwis_graph_meta_transect_time_mpa.png
+#           ./doc/mwis_graph_meta_transect_duration.png
+
 
 
 # ---------------------------
@@ -171,84 +184,65 @@ source("./bin/mwis_map_international2.R")
 # --------------------------
 # where started day (q1) 
 # origin - percent CA, US, International (bar graph)
-source("./bin/mwis_graph_origin_home.R")
+source("./bin/mwis_graph_q1_origin_home.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_home_location_DETAIL.png
 #           ./doc/mwis_graph_origin_DETAIL.png
 
 
 # activities (q3/q4 - graph)
-source("./bin/mwis_graph_purpose_activities.R")
+source("./bin/mwis_graph_q3_4_purpose_activities.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_activities_all_q3.png
 #           ./doc/mwis_graph_activities_most_important_q4.png
 
 # frequency of visit CA beaches (q5)
-source("./bin/mwis_graph_frequency.R")
+source("./bin/mwis_graph_q5_frequency.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:  ./doc/mwis_graph_frequency_count_all_q5.png
 #         ./doc/mwis_graph_frequency_pct_all_q5.png  
 
 # challenges/barriers (q6) - graph updated categories
-source("./bin/mwis_graph_barriers1.R")
+source("./bin/mwis_graph_q6_barriers1.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_barriers_all_q6.png
 #           ./doc/barrier_summary.csv
 
 # challenges/barriers (q6) - graph original categories
-source("./bin/mwis_graph_barriers2.R")
+source("./bin/mwis_graph_q6_barriers2.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_barriers_all_q6_original_categories.png
 
 # MPA awareness (q7)
-source("./bin/mwis_graph_mpa_awareness.R")
+source("./bin/mwis_graph_q7_mpa_awareness.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_mpa_awareness_all_q7.png
 
 # MPA location (q8)
-source("./bin/mwis_graph_mpa_location.R")
+source("./bin/mwis_graph_q8_mpa_location.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_mpa_location_q8.png
 
-
 # MPA info sources (q9)
-source("./bin/mwis_graph_mpa_information_source.R")
+source("./bin/mwis_graph_q9_mpa_information_source.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_mpa_information_source2.png
 
 # management priority (q10)
-source("./bin/mwis_graph_ocean_management.R")
+source("./bin/mwis_graph_q10_ocean_management.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_ocean_management_q10.png
 
 
-# management priority - long form (may skip this till later) (q11) - graph
-source("./bin/mwis_graph_mpa_value_source_q11.R")
+# management priority - long form (q11) - graph
+source("./bin/mwis_graph_q11_mpa_value_source.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_value_source_not_final.png
 
 
-# languages
-source("./bin/mwis_graph_languages.R")
-# input:    ./results/mwis_p2_clean_final.csv
-# output:   ./doc/languages_DETAIL.png  # detail = all, program, etc
-#           ./doc/language_non_english_DETAIL.png
-#           ./doc/language_no_english_at_home_DETAIL.png
-
-# season and time
-source("./bin/mwis_graph_season_time.R")
-# input:    ./results/mwis_p2_clean_final.csv
-# output:   ./doc/mwis_graph_survey_season.png
-#           ./doc/mwis_graph_survey_time.png
-#           ./doc/mwis_graph_survey_length.png
-
-# race class options
-source("./bin/mwis_graph_race_options.R")
-# input:    ./results/mwis_p2_clean_final.csv
-# output:   ./doc/mpa_graph_race_comparison1.png
-#           ./doc/mpa_graph_race_comparison2.png
-#           ./doc/mwis_graph_race_indigenous_first.png    # IF classification only
-
+# --------------------------------------------------------------
+# Demographics  --------
+# --------------------------------------------------------------
 # graph age classes
 source("./bin/mwis_graph_age.R")
 # input:    ./results/mwis_p2_clean_final.csv
@@ -260,19 +254,29 @@ source("./bin/mwis_graph_gender.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/mwis_graph_gender.png
 
-
-# transect information and data -------
-# variables that might be useful: Beach Type, Access, Restrooms, Lifeguard Stations, Lot Parking, Street Parking, Surfing, Diving, Tidepooling, ADA data
-# may want to update 
- 
+# languages
+source("./bin/mwis_graph_languages.R")
 # input:    ./results/mwis_p2_clean_final.csv
-# output:  
+# output:   ./doc/languages_DETAIL.png  # detail = all, program, etc
+#           ./doc/language_non_english_DETAIL.png
+#           ./doc/language_no_english_at_home_DETAIL.png
+
+# race 
+source("./bin/mwis_graph_race_options.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mpa_graph_race_comparison1.png
+#           ./doc/mpa_graph_race_comparison2.png
+#           ./doc/mwis_graph_race_indigenous_first.png    # IF classification only
 
 
 
-# ------------------------------------------------------
-# multi-variate graphs based on OPC and CDFW Questions ---------
-# ------------------------------------------------------
+
+
+
+
+# --------------------------------------------------------------
+# multi-variate graphs based on OPC and CDFW Questions --------
+# --------------------------------------------------------------
 
 # barriers and demographics (OPC 1) - horizontal bar graphs
 source("./bin/mwis_graph_mvar_barriers_demographics.R")
@@ -288,7 +292,7 @@ source("./bin/mwis_graph_mvar_barriers_demographics2.R")
 #           ./doc/mwis_graph_mvar_race_barrier_v2_pct
 
 # table of calculations
-source("mwis_table_mvar_barrier_race.R")
+source("./bin/mwis_table_mvar_barrier_race.R")
 # input:    ./results/mwis_p2_clean_final.csv
 # output:   ./doc/tbl_barrier_race.csv
 
@@ -299,13 +303,15 @@ source("mwis_table_mvar_barrier_race.R")
 
 # Respondent clustering based on demographics, visitation, awareness, motivations, activities (OPC 4)
 
+# Purpose of Visit × Barriers to Participation x MPA 
+source("./bin/mwis_graph2_barriers_activity_mpa.R")
+#           ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph2_barriers_purpose_mpa_b.png
+#           ./doc/tbl2_barriers_purpose_mpa_b.csv
+
+
 # Purpose of Visit × Barriers to Participation (CDFW / OPC 5)
 source("./bin/mwis_graph2_barriers_activity.R")
-#           ./results/mwis_p2_clean_final.csv
-# output:   ./doc/mwis_graph2_barriers_purpose_most.png
-#           ./doc/tbl_mvar_barriers_purpose_most.csv
-#           ./doc/mwis_graph2_barriers_by_purpose.png
-#           ./doc/tbl2_barriers_by_purpose.csv
 
 # Access and Home Location  × Awareness (CDFW / OPC 6)
 
@@ -314,9 +320,46 @@ source("./bin/mwis_graph2_barriers_activity.R")
 
 
 # Frequency of ocean/coastal area visitation (5) x Access limitations (6)
+source("./bin/mwis_graph2_barriers_frequency_mpa.R")
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph2_difficulties_frequency.png
+#           ./doc/tbl2_difficulties_frequency.csv
+#           ./doc/mwis_graph2_difficulties_frequency_mpa.png
+#           ./doc/tbl2_difficulties_frequency_mpa.csv
+#           ./doc/mwis_graph2_difficulties_frequency_mpa2.png   #no decline to respond for frequency
+#           ./doc/tbl2_difficulties_frequency_mpa2.csv          #no decline to respond for frequency
+
+
 # Frequency of ocean/coastal area visitation (5) x Importance of ocean/coastal management (10)
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   
+#           
+#           
+#   
 # Frequency of ocean/coastal area visitation (5) x Race/ethnicity (14): Who is accessing the beach and how often? (Would also be interested to see gender (13) and language (15) crossed with frequency of visitation)
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph2_difficulties_frequency.png
+#           ./doc/tbl2_difficulties_frequency.csv
+#           
+#           
+#   
+
 # Access limitations (6) x Purpose of visit (3): Are there specific activities that make it worthwhile to overcome difficulties in getting to the beach? 
+# input:    ./results/mwis_p2_clean_final.csv
+# output:   ./doc/mwis_graph2_difficulties_frequency.png
+#           ./doc/tbl2_difficulties_frequency.csv
+#           
+#           
+#   
+
+# --------------------------------------------------------------
+# transect information and data -------
+# --------------------------------------------------------------
+# variables that might be useful: Beach Type, Access, Restrooms, Lifeguard Stations, Lot Parking, Street Parking, Surfing, Diving, Tidepooling, ADA data
+# may want to update 
+ 
+# input:    ./results/mwis_p2_clean_final.csv
+# output:  
 
 
 

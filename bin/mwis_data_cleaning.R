@@ -22,7 +22,7 @@ d1<-read_csv("./data/mwis_phase2_20260921.csv")%>%
     mutate(
     QID6 = case_when(
       ResponseID == "R_1joCkbH2KkgQLIx" ~ "AG Beach 01 and AG Beach 02: Duxbury Reef (EAC Marin)",
-      ResponseID %in% c("R_7MRq2ixOQaAOfMd", "R_7643DjsbV0I0iMF", "R_1mO4YuTWXbXaLb1") ~ "Unknown",
+      ResponseID %in% c("R_7MRq2ixOQaAOfMd", "R_7643DjsbV0I0iMF", "R_1mO4YuTWXbXaLb1") ~ "Limantour - Transect Unknown",
       ResponseID == "R_6YSrHSA0owZkjWp" ~ "AG Beach 01 and AG Beach 02: Duxbury Reef (EAC Marin)",
       .default = QID6))%>%
   mutate(
@@ -30,9 +30,11 @@ d1<-read_csv("./data/mwis_phase2_20260921.csv")%>%
         ResponseID == "R_71XEKlOZbEgMzTK" ~ "Heal the Bay",
         .default = QID45))%>%
   filter(ResponseID!="R_1B1gNfcpTRdG0yR")%>%
+    filter(ResponseID!="R_7rMrZJ7BTlC0Vs7")%>%
   mutate(QID6=if_else(QID6=="Matlahuyal 1 (WILDCOAST","Matlahuyal 1 (WILDCOAST)",QID6))%>%
   select(-ResponseID)%>%
   glimpse()
+
 
 # graph data to look at finished by progress
 d1 %>%
