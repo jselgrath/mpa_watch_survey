@@ -18,6 +18,7 @@ remove(list = ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 dir.create("./doc", showWarnings = FALSE, recursive = TRUE)
 
+caption_text <- "Question Text: *Prior to this survey, were you aware that California has Marine Protected Areas?*"
 
 # survey data ------
 d1 <- read_csv("./results/mwis_p2_clean_final.csv", show_col_types = FALSE) %>%
@@ -62,7 +63,8 @@ p_q7_overall <- d2 %>%
     title = "Awareness of Marine Protected Areas (MPAs)",
     subtitle = paste0("Respondents: n = ", scales::comma(total_valid)),
     x = "Aware of MPAs",
-    y = "% of Respondents"
+    y = "% of Respondents",
+    caption = caption_text
   ) +
   theme_minimal(base_size = 13) +
   theme(
@@ -70,6 +72,7 @@ p_q7_overall <- d2 %>%
     plot.subtitle = element_text(color = "grey35", hjust = 0.5, margin = margin(b = 12)),
     axis.text = element_text(color = "black", size = 11),
     axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    plot.caption = ggtext::element_markdown(color = "grey35", size = 14, margin = margin(t = 10), hjust = 0),
     panel.grid.minor = element_blank(),
     panel.grid.major.x = element_blank()
   )
@@ -140,7 +143,8 @@ p_q7_facet <- ggplot(q7_facet, aes(x = q7_mpa_awareness, y = pct, fill = q7_mpa_
     title = "Awareness of Marine Protected Areas (MPAs)",
     subtitle = paste0("Respondents: n = ", scales::comma(sum(facet_n_df$facet_total))),
     x = "Aware of MPAs",
-    y = "% of Respondents"
+    y = "% of Respondents",
+    caption = caption_text
   ) +
   theme_minimal(base_size = 13) +
   theme(
@@ -150,6 +154,7 @@ p_q7_facet <- ggplot(q7_facet, aes(x = q7_mpa_awareness, y = pct, fill = q7_mpa_
     panel.border = element_rect(color = "grey80", fill = NA),
     axis.text = element_text(color = "black", size = 11),
     axis.title.y = element_text(face = "bold", margin = margin(r = 10)),
+    plot.caption = ggtext::element_markdown(color = "grey35", size = 14, margin = margin(t = 10), hjust = 0),
     panel.grid.minor = element_blank(),
     panel.grid.major.x = element_blank()
   )

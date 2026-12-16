@@ -58,7 +58,7 @@ d1 %>%
     panel.grid.major.x = element_blank()
   )
 
-ggsave("./doc/mwis_graph_frequency_count_all_q5.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_q5_frequency_count.png",  width = 11,  height = 5.5,  dpi = 300)
 
 
 
@@ -93,4 +93,4 @@ d1 %>%
     panel.grid.major.x = element_blank()
   )
 
-ggsave("./doc/mwis_graph_frequency_pct_all_q5.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_q5_frequency_pct.png",  width = 11,  height = 5.5,  dpi = 300)

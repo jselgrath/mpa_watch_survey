@@ -77,7 +77,7 @@ p_overall <- ggplot(overall_df, aes(x = q8_mpa_location2, y = pct, fill = q8_mpa
     expand = expansion(mult = c(0, 0.18))
   ) +
   labs(
-    title = "Awareness of MPA Designation",
+    title = "Awareness of MPA Locations",
     subtitle = paste0("Total Respondents: n = ", scales::comma(total_valid)),
     caption = caption_text,
     x = "Designation of Location",

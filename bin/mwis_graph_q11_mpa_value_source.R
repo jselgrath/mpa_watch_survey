@@ -14,6 +14,10 @@ library(viridis)
 remove(list=ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
+caption_text <- paste0("Question Text: *Thinking about your previous response [about the importance/non-importance of <br>ocean management], briefly explain why you feel that way.",
+  "(Previous: How important is it to have <br>ocean and/or coastal zones be managed to supportconservation for ocean health?)*")
+
+# How important is it to have ocean and/or coastal zones be managed to*<br>*support conservation for ocean health?*"
 
 # survey data ------
 d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
@@ -51,9 +55,7 @@ print(mpa_values_summary)
 # 2. Horizontal Bar Plot ---------
 subtitle_text <- paste0(
   "Total respondents: n = ", total_respondents,
-  " (multiple responses allowed)<br>",
-  "Question Text: *Thinking about your previous response, briefly explain why you feel that way.<br>",
-  "(Previous: How important is it to have ocean and/or coastal zones be managed to support conservation for ocean health?)*"
+  " (multiple responses allowed)<br>"
 )
 
 ggplot(mpa_values_summary, aes(x = count, y = fct_reorder(q11_mpa_value3, count), fill = count)) +
@@ -78,7 +80,8 @@ ggplot(mpa_values_summary, aes(x = count, y = fct_reorder(q11_mpa_value3, count)
     title = "Perceived Values & Reasons for Ocean Management and MPAs",
     subtitle = subtitle_text,
     x = "Number of Mentions",
-    y = NULL
+    y = NULL,
+    caption  = caption_text
   ) +
   theme_minimal(base_size = 13) +
   theme(
@@ -86,8 +89,9 @@ ggplot(mpa_values_summary, aes(x = count, y = fct_reorder(q11_mpa_value3, count)
     plot.subtitle = element_markdown(color = "grey35", margin = margin(b = 12)),
     axis.text = element_text(color = "black", size = 11),
     axis.title.x = element_text(margin = margin(t = 10)),
+    plot.caption       = ggtext::element_markdown(color = "grey35", size = 14, margin = margin(t = 10), hjust = 0),
     panel.grid.minor = element_blank(),
     panel.grid.major.y = element_blank()
   )
 
-ggsave("./doc/mwis_graph_value_source_not_final.png",  width = 11,  height = 5.5,  dpi = 300)
+ggsave("./doc/mwis_graph_q11_value_source.png",  width = 11,  height = 5.5,  dpi = 300)

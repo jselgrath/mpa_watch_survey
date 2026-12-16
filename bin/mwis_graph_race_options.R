@@ -3,7 +3,7 @@
 # MPA Watch Survey
 
 # Goal: Graph how the race/ethnicity classification schemes influence results
-#        1. Minority Priority OMB 00-02 v2 (Indigenous Aware)
+#        1. Minority Priority OMB 00-02 v2 
 #        2. Minority Priority OMB 00-02 v1
 #        3. Co-Equal Multirace (OMB 2024)
 #        4. Hispanic Priority
@@ -38,7 +38,7 @@ d1 <- read_csv(input_file, guess_max = Inf) %>%
 
 # Shared scheme factor levels (1 -> 4 and 1 -> 5)
 levels_4 <- c(
-  "1. Indigenous Aware + OMB 00-02",
+  "1. Minority Priority v2 (OMB 00-02)",
   "2. Minority Priority (OMB 00-02)",
   "3. Co-Equal Multirace (OMB 2024)",
   "4. Hispanic Priority (Benchmark)"
@@ -46,7 +46,7 @@ levels_4 <- c(
 
 levels_5 <- c(
   levels_4,
-  "5. Alone or in Combination (Exploded)"
+  "5. Alone or in Combination"
 )
 
 # Set locked 5-level Viridis colors across all graphs -----------
@@ -63,7 +63,7 @@ scheme_colors_5 <- setNames(
 race_summary <- d1 %>%
   select(
     response_id = all_of(id_col),
-    `1. Indigenous Aware + OMB 00-02`  = all_of(col_minority2),
+    `1. Minority Priority v2 (OMB 00-02)`  = all_of(col_minority2),
     `2. Minority Priority (OMB 00-02)` = all_of(col_minority1),
     `3. Co-Equal Multirace (OMB 2024)` = all_of(col_equal),
     `4. Hispanic Priority (Benchmark)` = all_of(col_hispanic)
@@ -98,7 +98,7 @@ comparison_table_raw <- race_summary %>%
     values_from = label_text_raw,
     values_fill = "0 (0.0%)"
   ) %>%
-  arrange(desc(parse_number(`1. Indigenous Aware + OMB 00-02`)))
+  arrange(desc(parse_number(`1. Minority Priority v2 (OMB 00-02)`)))
 
 message("=== MPA WATCH: RAW COUNTS & PERCENTAGES ===")
 print(comparison_table_raw, n = Inf)
@@ -179,9 +179,9 @@ ggsave("./doc/mwis_graph_race_comparison2_raw.png", p2, width = 12, height = 7, 
 
 
 # ----------------------------------------------------------
-# 5. Graph 3: Indigenous Aware Only (Raw Counts) -----------
+# 5. Graph 3: omb002 v2 (Raw Counts) -----------
 race_indig_df <- race_summary %>%
-  filter(Scheme == "1. Indigenous Aware + OMB 00-02") %>%
+  filter(Scheme == "1. Minority Priority v2 (OMB 00-02)") %>%
   mutate(
     Category = fct_reorder(Category, n)
   )
@@ -198,7 +198,7 @@ p3 <- ggplot(race_indig_df, aes(x = Category, y = n, fill = Category)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0.18))) +
   labs(
     title = "MPA Watch Survey: Respondent Race",
-    subtitle = paste0("1. Indigenous Aware + OMB 00-02 classification (n = ", scales::comma(sum(race_indig_df$n)), " respondents)"),
+    subtitle = paste0("1. Minority Priority v2 (OMB 00-02) classification (n = ", scales::comma(sum(race_indig_df$n)), " respondents)"),
     x = NULL,
     y = "Number of Respondents"
   ) +
@@ -209,7 +209,7 @@ p3 <- ggplot(race_indig_df, aes(x = Category, y = n, fill = Category)) +
   )
 
 p3
-ggsave("./doc/mwis_graph_race_indigenous_aware_raw.png", p3, width = 10, height = 6, dpi = 300, bg = "white")
+ggsave("./doc/mwis_graph_race_omb_0002_v2_raw.png", p3, width = 10, height = 6, dpi = 300, bg = "white")
 
 # ----------------------------------------------------------
 # 6. Graph 4: Alone or in Combination (All 5 Methods - Raw Counts)
@@ -218,7 +218,7 @@ n_total <- nrow(d1)
 
 exclusive_counts <- d1 %>%
   select(
-    `1. Indigenous Aware + OMB 00-02`  = all_of(col_minority2),
+    `1. Minority Priority v2 (OMB 00-02)`  = all_of(col_minority2),
     `2. Minority Priority (OMB 00-02)` = all_of(col_minority1),
     `3. Co-Equal Multirace (OMB 2024)` = all_of(col_equal),
     `4. Hispanic Priority (Benchmark)` = all_of(col_hispanic)
@@ -239,7 +239,7 @@ exploded_counts <- d1 %>%
   mutate(raw_race = str_trim(raw_race)) %>%
   dplyr::count(Category = raw_race, name = "n") %>%
   mutate(
-    Scheme = "5. Alone or in Combination (Exploded)",
+    Scheme = "5. Alone or in Combination",
     pct_respondents = round(100 * n / n_total, 1)
   )
 
@@ -256,7 +256,7 @@ comparison_table_5 <- all_5_schemes %>%
     values_from = label_text,
     values_fill = "0 (0.0%)"
   ) %>%
-  arrange(desc(parse_number(`1. Indigenous Aware + OMB 00-02`)))
+  arrange(desc(parse_number(`1. Minority Priority v2 (OMB 00-02)`)))
 
 message("=== MPA WATCH: ALL 5 METHODS (COUNTS & % OF RESPONDENTS) ===")
 print(comparison_table_5, n = Inf)
@@ -285,9 +285,9 @@ p5_count <- ggplot(
   scale_y_continuous(expand = expansion(mult = c(0, 0.14))) +
   labs(
     title = "MPA Watch Survey: Race/Ethnicity Across 5 Classification Methods",
-    subtitle = paste0(region_label, " (n = ", scales::comma(n_total), " respondents; Method 5 explodes multiracial responses; sums > 100%)"),
+    subtitle = paste0(region_label, " (n = ", scales::comma(n_total), " respondents; Method 5 sums > 100%)"),
     x = NULL,
-    y = "Number of Selections / Respondents",
+    y = "Number of Respondents/Selections",
     fill = "Classification Rule"
   ) +
   theme_minimal(base_size = 12) +

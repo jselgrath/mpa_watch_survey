@@ -16,6 +16,7 @@ library(scales)
 remove(list=ls())
 setwd("C:/Users/jennifer.selgrath/Documents/r_projects/mwis")
 
+caption_text <- "Question Text: *How important is it to have ocean and/or coastal zones be managed to*<br>*support conservation for ocean health?*"
 
 # survey data ------
 d1<-read_csv("./results/mwis_p2_clean_final.csv")%>%
@@ -87,7 +88,8 @@ ggplot(d2, aes(y = opinion2, x = pct2, fill = value)) +
   labs(
     title = "Importance of Ocean Management",
     x = "% of Respondents",
-    y = ""
+    y = "",
+    caption  = caption_text
   ) +
   theme_bw(base_size = 20) +
   theme(
@@ -95,6 +97,7 @@ ggplot(d2, aes(y = opinion2, x = pct2, fill = value)) +
     axis.text.y = element_blank(),
     axis.ticks.y = element_blank(),
     legend.position = "bottom",
+    plot.caption       = ggtext::element_markdown(color = "grey35", size = 14, margin = margin(t = 10), hjust = 0),
     panel.grid.minor = element_blank()
   )
 
